@@ -70,48 +70,111 @@ const GAME_TITLE = ['BIG BEAR &', 'LITTLE SEAGULL'];
    t  treat   f  hidden feather   w  water bowl   c  cucumber   r  robot vacuum
    L  lever   _  heavy button (only Big Bear is heavy enough)
    V  boss vacuum   Q  wall plug (Little Seagull pulls it)
+   Version 2:  G  second door   l  lever for G   I  ice (solid, slippery)   N  creaky board (solid)   T  boss body (solid)
+   s  tree trunk (Big Bear shakes it)   b  parcel hanging in the tree   h  hob ring (2 wide)   d  dial (Big Bear)
+   i  icicle   u  rug end (Little Seagull tugs it)   A  boss toaster   S  boss snowman
+   toys: g feather glide   n catnip   q cosy blanket   j jingle collar
+   "stay" lists zones [from, to, door] where the other cat waits until that door is open. "links" says which door a lever or button opens.
    ===================================================================== */
+const CHAPTERS = ['DOWNSTAIRS', 'OUT THE BACK', 'UPSTAIRS'];
 const LEVELS = [
-{ name: 'The Living Room', theme: 'living', pen: [46, 52],
-  hint: 'Hold JUMP to go higher! Big Bear can push the books. Little Seagull can jump twice!',
-  deco: [['window',8,3],['clock',18,3],['frame',26,4],['stocking',41,5],['stocking',44,5],['lamp',55,8],
-         ['sofaback',62,9,12],['frame',66,3],['window',87,3],['tree',94,7],['frame',103,4],['garland',2,1,76]],
-  map: ["################################################################################################################",
-"#...............................................................................#..............................#",
-"#...............................................................................#..............................#",
-"#..................................f............................................#..............................#",
-"#...............................................................................#..............................#",
-"#...............................................................................#..............................#",
-"#.................................t..t..........................................#..............................#",
-"#.................................WWWW..........................................D..............................#",
-"#...................t.t...........WWWW..........................................D..................tKt.........#",
-"#.................................WWWW..........................................D..................===.........#",
-"#..................t.K............WWWW.....t.t.t.t.......t.......t...t..........D.........t....................#",
-"#...............tt.====...........WWWW...............K........UUUUUUUUUUUU......D..............................#",
-"#..P..O..t.t.t..WW..........B.....WWWW..X......r.....W...w......t.t....L........D...t.t...c..t..........t...E..#",
-"################################################################################################################",
-"################################################################################################################"] },
-{ name: 'The Kitchen', theme: 'kitchen',
-  hint: 'Cucumbers! Eek. Jump right over them, my friends.',
-  deco: [['window',10,3],['clock',39,3],['pots',35,5],['jars',24,5,10],['frame',54,3],['window',90,3],['frame',99,4],['jars',105,8,3]],
-  map: ["########################################################################################################################",
-"#.......................WWWWWWWWWW..............................................#......................................#",
-"#.......................WWWWWWWWWW..............................................#......................................#",
-"#.......................WWWWWWWWWW..............................................#......................................#",
-"#.......................WWWWWWWWWW..............................................#......................................#",
-"#.................................................................f.............#......................................#",
-"#.............................................t.t.................==............#......................................#",
-"#.............................................MMM...............................D......................................#",
-"#.............................................MMM...............................D......................................#",
-"#........................t.K.K..B.............MMM...........................t...D..t...................................#",
-"#...............t.......WWWWWWWWWW............MMM..............######################...t..t.....t..t.....K....t.......#",
-"#.....................W.WWWWWWWWWW............MMM..........WW..######################....................MMM...........#",
-"#..P..O..t.t.tc....c..W.WWWWWWWWWW....t..t....MMM..X..t...WWW.....t.t..L#############.........r...w......MMM...c.t..E..#",
-"########################################################################################################################",
-"########################################################################################################################"] },
-{ name: 'The Bedroom', theme: 'bedroom', stay: [[33.6, 42, 'D']],
-  hint: 'Bounce on the bed... quietly! The big button needs a big cat.',
-  deco: [['sleepers',10,9],['window',28,2],['frame',48,4],['clock',60,3],['window',70,2],['frame',84,4],['window',96,2],['frame',111,4]],
+{ name: "The Living Room", ch: 0, theme: "living", pens: [[46, 52]], hint: "Hold JUMP to go higher! Big Bear can push the books. Little Seagull can jump twice!", deco: [["window", 8, 3], ["clock", 18, 3], ["frame", 26, 4], ["stocking", 41, 5], ["stocking", 44, 5], ["lamp", 55, 8], ["sofaback", 62, 9, 12], ["frame", 66, 3], ["window", 85, 3], ["bigtree", 92, 2], ["window", 108, 2], ["stocking", 118, 5], ["frame", 127, 4], ["window", 133, 3], ["garland", 2, 1, 76], ["garland", 82, 1, 60]],
+  map: ["##################################################################################################################################################",
+"#...............................................................................#................................................................#",
+"#...............................................................................#................................................................#",
+"#..................................f............................................#................................................................#",
+"#...............................................................................#.......................tt.......................................#",
+"#...............................................................................#.......................WW.......................................#",
+"#.................................t..t..........................................#................t.t.t..WW.....tt................................#",
+"#.................................WWWW..........................................D...............======..WW.......................................#",
+"#...................t.t...........WWWW..........................................D.......................WW...t....t..............................#",
+"#.................................WWWW..........................................D.................b.....WW...............tKt...t.................#",
+"#..................t.K............WWWW.....t.t.t.t.......t.......t...t..........D.......................WW...............===.....................#",
+"#...............tt.====...........WWWW...............K........UUUUUUUUUUUU......D.......................WW.......................................#",
+"#..P..O..t.t.t..WW..........B.....WWWW..X......r.....W...w......t.t....L........D...X..t.t...s..........WW...ZZZZZZ...q........c....r....t.t.E...#",
+"##################################################################################################################################################",
+"##################################################################################################################################################"] },
+{ name: "The Kitchen", ch: 0, theme: "kitchen", stay: [[91, 108.9, "G"]], hint: "Cucumbers! Eek. Jump right over them. And careful: hot things glow.", deco: [["window", 10, 3], ["clock", 39, 3], ["pots", 35, 5], ["jars", 24, 5, 10], ["frame", 54, 3], ["window", 84, 3], ["pots", 93, 2], ["pots", 98, 2], ["window", 112, 3], ["frame", 119, 4], ["jars", 125, 8, 4], ["window", 131, 3]],
+  map: ["##############################################################################################################################################",
+"#.......................WWWWWWWWWW..............................................#...........................#................................#",
+"#.......................WWWWWWWWWW..............................................#...........................#................................#",
+"#.......................WWWWWWWWWW..............................................#...........................#................................#",
+"#.......................WWWWWWWWWW..............................................#...........t...t...t.......#................................#",
+"#.................................................................f.............#...........................#................................#",
+"#.............................................t.t.................==............#...........................#................................#",
+"#.............................................MMM...............................D...........h.t.h.t.h.......G................................#",
+"#.............................................MMM...............................D..........MMMMMMMMMMMM.....G................................#",
+"#........................t.K.K..B.............MMM...........................t...D..........MMMMMMMMMMMM.....G.......t.....t...tKt............#",
+"#...............t.......WWWWWWWWWW............MMM..............##################..........MMMMMMMMMMMM.....G.................===............#",
+"#.....................W.WWWWWWWWWW............MMM..........WW..##################..........MMMMMMMMMMMM.....G................................#",
+"#..P..O..t.t.tc....c..W.WWWWWWWWWW....t..t....MMM..X..t...WWW.....t.t..L#########..X.t.d...MMMMMMMMMMMM..l..G..X.n..c..t..w...t...t...r...E..#",
+"##############################################################################################################################################",
+"##############################################################################################################################################"] },
+{ name: "The Toaster", ch: 0, theme: "kitchen", boss: "TOASTER", stay: [[23.9, 31, "!"]], hint: "Dodge the toast. When his lever turns blue, Big Bear jumps and jams it! Then Little Seagull runs underneath and turns the dial.", deco: [["window", 5, 3], ["pots", 12, 2], ["window", 17, 3], ["frame", 33, 4]],
+  map: ["########################################",
+"#......................................#",
+"#......................................#",
+"#......................................#",
+"#......................................#",
+"#......................................#",
+"#......................................#",
+"#.......................A..............#",
+"#.......................TTTTTT.........#",
+"#.......................TTTTTT.........#",
+"#.......................TTTTTT.........#",
+"#.......................TTTTTT.........#",
+"#..P.O.................................#",
+"########################################",
+"########################################"] },
+{ name: "The Laundry Room", ch: 1, theme: "laundry", stay: [[38, 62, "D"]], hint: "The floor is flooded! Something heavy could be a stepping stone.", deco: [["window", 10, 3], ["clock", 50, 3], ["window", 65, 3], ["frame", 95, 4], ["window", 116, 3]],
+  map: ["################################################################################################################################",
+"#.............................................................#.........#################......................................#",
+"#.............................................................#.........#################......................................#",
+"#.............................................................#.........#################......................................#",
+"#................................f............................#.........#################......................................#",
+"#...............................===...........................#.........#################................t.....................#",
+"#.............................................................#.........#################...............t.t....................#",
+"#.............................................................#.........#################...................tt.................#",
+"#........................K.t.B.........t.t....................D.........#################...................WW.................#",
+"#...............t.......MMMMMM.......t.....t..................D.........#################...................WW.................#",
+"#.....................t.MMMMMM........................t._.....D.........#################...................WW.................#",
+"#.....................WWMMMMMM........................WWWW....D.........#################...................WW.................#",
+"#..P..O...t.t...c.....WWMMMMMM..X.....................WWWW....D...t.t......t..t..t..t.....j.X...w...t..ZZZZZWW....t..c..t...E..#",
+"######################################..wwww####################################################################################",
+"################################################################################################################################"] },
+{ name: "The Snowy Porch", ch: 1, theme: "porch", stay: [[36, 48.5, "D"]], links: {"_": "G"}, hint: "Ice is slippery! Give a crate a push and see where it goes. Icicles wobble before they fall.", deco: [["lights", 24, 4, 9], ["lights", 70, 4, 13], ["lights", 104, 4, 7]],
+  map: ["##########################################################################################################################",
+"#................................................#...................................................#...................#",
+"#.............................f..................#...................................................#...................#",
+"#.......................=========................#....................=============..................#..=======..........#",
+"#.........................i...i..................#......................i.......i....................#.....i.............#",
+"#................................................#...................................................#...................#",
+"#..................................t.............#...................................................#...................#",
+"#..................................WW............D...................................................G...................#",
+"#..................................WW............D...................................................G...................#",
+"#..................................WW............D........t........t........t........t...............G...................#",
+"#..................................WW............D...........................................t._.....G...................#",
+"#..................................WW............D...........................................WWWW....G...................#",
+"#..P..O..t.t......B.....t...t......WW..t.t...L...D..X.q.......t.........t.......t........X...WWWW....G..t..t..t...t...E..#",
+"#############IIIIIIIIIIIIIIIIIIIIII##IIIIIIIIIIII########wwwIIIIIIwwwIIIIIIwwwIIIIIIwww################IIIIIIIIII#########",
+"##########################################################################################################################"] },
+{ name: "The Snowman", ch: 1, theme: "porch", boss: "SNOWMAN", hint: "Big Bear: sit on the air hose! Little Seagull: jump up and tug the scarf while he is floppy.", deco: [],
+  map: ["########################################",
+"#......................................#",
+"#......................................#",
+"#......................................#",
+"#......................................#",
+"#......................................#",
+"#......................................#",
+"#......................................#",
+"#......................................#",
+"#......................................#",
+"#......................................#",
+"#....WWW...............................#",
+"#.PO.WWW............S..................#",
+"########################################",
+"########################################"] },
+{ name: "The Bedroom", ch: 2, theme: "bedroom", stay: [[33.6, 42, "D"], [61, 77, "R"]], hint: "Bounce on the bed... quietly! The big button needs a big cat. Creaky boards need a light one.", deco: [["sleepers", 10, 9], ["window", 28, 2], ["frame", 48, 4], ["clock", 58, 3], ["window", 66, 2], ["frame", 84, 4], ["window", 96, 2], ["frame", 111, 4]],
   map: ["############################################################################################################################",
 "#.........................................#.............#..................................................................#",
 "#.........................................#.............#..................................................................#",
@@ -122,14 +185,28 @@ const LEVELS = [
 "#...........t..t...t......................D.............#..................................................................#",
 "#.....................W...................D.............#.............................tK.t.................................#",
 "#.....................W............t._....D.............#.............................====.................................#",
-"#.....................W...........WWWWW...D.............#...t..t..t..t..t.......K.............t.....t....t.................#",
+"#.....................W...........WWWWW...D.............#........t...t...t......K.............t.....t....t.................#",
 "#.........ZZZZZZZZZZZZW...........WWWWW...D.............#.......................W........................WW................#",
-"#..P..O.......t..t..f.W..tt..t.B..WWWWW...D...X..tc.t.....t........r......w.....W.............c.....c....WW...t..t......E..#",
-"############################################################################################################################",
+"#..P..O.......t..t..f.W..tt..t.B..WWWWW...D...X..tc.t.....t.t................u.XW.............c.....c....WW...t..t......E..#",
+"##############################################################NNNNNNNNNNNNNN################################################",
 "############################################################################################################################"] },
-{ name: 'The Vacuum', theme: 'boss', boss: true,
-  hint: 'Knock three things onto it, Big Bear! Then Little Seagull pulls the plug.',
-  deco: [['window',9,3],['frame',19,4],['clock',25,3]],
+{ name: "The Attic", ch: 2, theme: "attic", links: {"L": "D", "_": "G"}, stay: [[14.5, 62, "G"]], hint: "Two floors, two doors. You open mine, I open yours.", deco: [["window", 4, 3], ["window", 66, 3], ["frame", 78, 4], ["window", 96, 3], ["garland", 1, 1, 126]],
+  map: ["################################################################################################################################",
+"#..........................................#####.......G.......................................................................#",
+"#..............................ft..........#####.......G.......................................................................#",
+"#.............................====.........#####.......G.......................................................................#",
+"#..........................................#####.......G.......................................................................#",
+"#..........................................#####.......G.......................................................................#",
+"#...................t...c...t........t.......L.........G..t..........................tt........................................#",
+"#................WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.......................WWWW.......................................#",
+"#.......................................D...................W.......................WWWW.......................................#",
+"#.......................................D...................W...................t...WWWW........t..............................#",
+"#............t..........................D...................W.......................WWWW.................K.....................#",
+"#...........WWW.........................D...................W.......................WWWW.................WW....................#",
+"#..P..O..t..WWW.......t.W......r....tW..D...t...c.t.._......W...t..X..g..t...B......WWWW...X.t.W...r.....WW....c...t..t....E...#",
+"################################################################################################################################",
+"################################################################################################################################"] },
+{ name: "The Vacuum", ch: 2, theme: "boss", boss: "VACUUM", hint: "Knock three things onto it, Big Bear! Then Little Seagull pulls the plug.", deco: [["window", 9, 3], ["frame", 19, 4], ["clock", 25, 3]],
   map: ["########################################",
 "#......................................#",
 "#......................................#",
@@ -162,7 +239,7 @@ const CAT = {
   charlotte: { name: 'BIG BEAR', w: 18, h: 16, speed: 1.7, accel: 0.22, jump: 5.0, dj: 0, push: true, heavy: true },
   gandalf:   { name: 'LITTLE SEAGULL', w: 12, h: 11, speed: 2.1, accel: 0.32, jump: 5.6, dj: 4.6, push: false },
 };
-const SOLID = new Set(['#', 'W', 'U', 'M', 'Z', 'D']);
+const SOLID = new Set(['#', 'W', 'U', 'M', 'Z', 'D', 'G', 'I', 'N', 'T']);
 const COL = { dark: '#2A211B', text: '#FFF4D6', gold: '#E0B040', shadow: '#120F1C', red: '#D9534F', sky: '#0E1630' };
 const SAVE_KEY = 'bbls-platformer-v1';
 const params = new URLSearchParams(location.search);
@@ -390,6 +467,9 @@ for (const kind of ['charlotte', 'gandalf']) {
   SPR[kind] = {};
   const poses = kind === 'charlotte' ? ['idle', 'run1', 'run2', 'jump', 'push'] : ['idle', 'run1', 'run2', 'jump', 'squeeze', 'squeeze2'];
   for (const p of poses) { const c = gridToCanvas(buildCat(kind, p), PAL[kind]); SPR[kind][p] = [c, flipCanvas(c)]; }
+  const shut = gridToCanvas(buildCat(kind, 'idle').map(r => r.map(c => 'egb'.includes(c) ? 'x' : c)), PAL[kind]); SPR[kind].blink = [shut, flipCanvas(shut)];
+  // tail flick: the back few columns of the sprite lift by one pixel
+  const im = SPR[kind].idle[0], fl = document.createElement('canvas'), q = fl.getContext('2d'); fl.width = im.width; fl.height = im.height; q.drawImage(im, 0, 0); q.clearRect(0, 0, 4, im.height); q.drawImage(im, 0, 1, 4, im.height - 1, 0, 0, 4, im.height - 1); SPR[kind].flick = [fl, flipCanvas(fl)];
 }
 SPR.olaf = gridToCanvas(OLAF.map(r => r.split('')), PAL.olaf, 'rgba(120,160,220,.5)');
 const PORTRAIT = {};
@@ -443,6 +523,10 @@ mk('cucumber', ['..gggggggg..', '.gGgGgGgGgg.', 'ggggggggggggk', '.gggggggggg.']
 mk('bowl', ['.wwwwwwwwww.', 'bbbbbbbbbbbb', '.bbbbbbbbbb.', '..bbbbbbbb..'], { w: '#7FC8F8', b: '#4060A8' });
 mk('cuke2', ['....gggggggggg....', '..gGGGgGGGgGGGGg..', '.gKKggggggKKggggg.', '.gwKKggggKKwgggGG.', '.gwKwggggwKwggGGg.', '.ggggggggggggggGg.', '..ggggKKKggggggg..', '....gggggggggg....'], { g: '#4FA045', G: '#A4E07C', w: '#FFFFFF', K: '#14240F' });
 mk('bowl2', ['....d.......d.....', '.......d......d...', '.wwWWwwwwwwwWWwww.', 'bwwwwwwwwwwwwwwwwb', 'bbbbbbbbbbbbbbbbbb', '.bbbWWbbbbbWWbbbb.', '..bbbbbbbbbbbbbb..'], { w: '#7FC8F8', W: '#E8F8FF', b: '#4A72C8', d: '#BFE8FF' });
+mk('toyg', ['.....ww.....', '...wwaaw....', '..waaaaw..ww', '.waaaww.wwaw', '.waaw.wwaaw.', 'waaw.waaaw..', 'waw.waaww...', 'ww.wwww.....', 'q.q.........', 'qq..........'], { w: '#FFFFFF', a: '#7FD0D0', q: '#C8B890' });
+mk('toyn', ['....gg......', '.gg.gGg.gg..', '.gGggGggGg..', '..gGgGgGg...', '.gggGGGggg..', '.gGGGGGGGg..', '..gggGggg...', '.....G......', '.....G......', '....GG......'], { g: '#6FCB5A', G: '#3F8A3A' });
+mk('toyq', ['............', '.pppppppppp.', '.pwpwpwpwpp.', '.ppwpwpwppp.', '.pwpwpwpwpp.', '.pppppppppp.', '.PPPPPPPPPP.', '.pppppppppp.', '.PPPPPPPPPP.', '............'], { p: '#E86A9A', P: '#B04870', w: '#FFD8E8' });
+mk('toyj', ['...rrrrrr...', '..rr....rr..', '.rr......rr.', '.r........r.', '.rr......rr.', '..rr....rr..', '...rryyrr...', '....yyyy....', '....yyky....', '.....yy.....'], { r: '#D93A3A', y: '#F5C842', k: COL.dark });
 mk('golden', ['....yyyy....', '..yyyyyyyy.y', '.yyyywyyyyyy', 'ykyyyyyyyyyy', 'yyyyyyyyyyyy', '.yyzzyyyyyyy', '..yyyyyyyy.y', '....yyyy....'],
   { y: '#F5C842', w: '#FFFFFF', z: '#C89020', k: COL.dark });
 
@@ -476,8 +560,15 @@ const SFX = {
 };
 
 /* ===================== save ===================== */
-let save = { best: 0, reached: 0, scoreAt: [0, 0, 0, 0], feathers: [false, false, false, false], sound: false };
-try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) { }
+let save = { best: 0, reached: 0, unlocked: 0, scoreAt: [], feathers: [], treats: [], sound: false, v: 2 };
+try {
+  const o = JSON.parse(localStorage.getItem(SAVE_KEY));
+  if (o && o.v === 2) save = Object.assign(save, o);
+  else if (o) {   // progress from version 1: the bedroom and the vacuum moved along the hall
+    const to = [0, 1, 6, 8]; Object.assign(save, { best: o.best || 0, reached: to[o.reached] || 0, finished: o.finished || 0, how: !!o.how });
+    save.unlocked = o.finished ? 8 : save.reached; (o.feathers || []).forEach((f, i) => { if (f) save.feathers[to[i]] = true; }); save.scoreAt[save.reached] = (o.scoreAt || [])[o.reached] || 0;
+  }
+} catch (e) { }
 soundOn = false; // always start muted; the player turns it on
 function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { } }
 
@@ -550,7 +641,7 @@ function setState(s) { if (s === 'gameover') keepHp = boss ? boss.hp : 0; state 
 function parseLevel(i) {
   const def = LEVELS[i];
   const rows = def.map.map(r => r.split(''));
-  const L = { def, i, w: rows[0].length, grid: rows, doorsOpen: false, treats: 0, treatsGot: 0, feather: false, featherGot: false, start: null };
+  const L = { def, i, w: rows[0].length, grid: rows, doorsOpen: false, open: {}, toys: {}, hobOff: 0, creak: 0, treats: 0, treatsGot: 0, feather: false, featherGot: false, start: null };
   ents = []; boss = null;
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < L.w; x++) {
     const c = rows[y][x], px = x * T, py = y * T;
@@ -562,9 +653,19 @@ function parseLevel(i) {
       case 'K': ents.push({ t: 'knock', x: px + 2, y: py + 3, w: 9, h: 9, vx: 0, vy: 0, knocked: false, x0: px + 2, y0: py + 3, kind: ['mug', 'vase', 'plant'][(x * 7 + y) % 3], respawn: 0 }); break;
       case 't': ents.push({ t: 'treat', x: px + 2, y: py + 4, w: 8, h: 5, ph: x * 0.7 }); L.treats++; break;
       case 'f': ents.push({ t: 'feather', x: px + 1, y: py + 1, w: 10, h: 11 }); L.feather = true; break;
-      case 'w': ents.push({ t: 'bowl', x: px, y: py + T - 4, w: 12, h: 4, hz: [1, T - 4, 10, 4] }); break;
+      case 'w': ents.push({ t: 'bowl', x: px, y: py + T - 4, w: 12, h: 4, hz: [1, T - 4, 10, 4] }); if (y === 13) Object.assign(ents[ents.length - 1], { flood: true, x: px, y: py + 5, w: T, h: 7, hz: [0, 0, 12, 7] }); break;
+      case 's': ents.push({ t: 'shake', x: px, y: py - T, w: T, h: 2 * T, on: false }); break;
+      case 'b': ents.push({ t: 'box', x: px, y: py, w: T, h: T, vx: 0, vy: 0, x0: px, y0: py, hung: true, parcel: true }); break;
+      case 'h': ents.push({ t: 'hob', x: px, y: py + T - 3, w: 2 * T, h: 3, on: false }); break;
+      case 'd': ents.push({ t: 'dial', x: px, y: py - 2, w: T, h: T + 2 }); break;
+      case 'l': ents.push({ t: 'lever', x: px, y: py, w: T, h: T, on: false, ch: 'l' }); break;
+      case 'i': ents.push({ t: 'icicle', x: px + 2, y: py, w: 7, h: 12, y0: py, st: 0, vy: 0 }); break;
+      case 'u': ents.push({ t: 'rug', x: px, y: py, w: T, h: T, on: false }); break;
+      case 'g': case 'n': case 'q': case 'j': ents.push({ t: 'toy', k: c, x: px - 2, y: py - 6, w: 16, h: 16, wait: 0 }); break;
+      case 'A': boss = { t: 'toaster', x: px, y: py + T, w: 6 * T, h: 4 * T, hp: 3, jam: 0, press: 0, glow: 0, timer: 130, flash: 0 }; ents.push(boss); break;
+      case 'S': boss = { t: 'snow', x: px - 24, y: py + T - 96, w: 60, h: 96, hp: 3, sag: 0, tell: 0, timer: 150, flash: 0, press: 0, balls: 0 }; ents.push(boss); break;
       case 'c': ents.push({ t: 'cuke', x: px, y: py + T - 4, w: 13, h: 4, hz: [1, T - 4, 11, 4] }); break;
-      case 'r': ents.push({ t: 'robo', x: px, y: py + T - 7, w: 16, h: 7, vx: 0.55, vy: 0 }); break;
+      case 'r': ents.push({ t: 'robo', x: px, y: py + T - 7, w: 16, h: 7, vx: 0.55, vy: 0, pen: (def.pens || [])[ents.filter(e => e.t === 'robo').length] }); break;
       case 'L': ents.push({ t: 'lever', x: px, y: py, w: T, h: T, on: false }); break;
       case '_': ents.push({ t: 'button', x: px, y: py + T - 4, w: T, h: 4, on: false }); break;
       case 'X': ents.push({ t: 'check', x: px - 2, y: py + T - 6, w: 16, h: 6, on: false }); break;
@@ -581,12 +682,12 @@ function tileAt(tx, ty) {
   if (tx < 0 || tx >= lvl.w || ty >= ROWS) return '#';
   if (ty < 0) return '.';
   const c = lvl.grid[ty][tx];
-  if (c === 'D' && lvl.doorsOpen) return '.';
+  if ((c === 'D' || c === 'G') && lvl.open[c]) return '.';
   return c;
 }
 const solidAt = (tx, ty) => SOLID.has(tileAt(tx, ty));
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-function boxes() { return ents.filter(e => e.t === 'box'); }
+function boxes() { return ents.filter(e => e.t === 'box' && !e.hung); }
 function rectFree(r, ignore) {
   const x0 = Math.floor(r.x / T), x1 = Math.floor((r.x + r.w - 0.01) / T), y0 = Math.floor(r.y / T), y1 = Math.floor((r.y + r.h - 0.01) / T);
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (solidAt(tx, ty)) return false;
@@ -635,14 +736,17 @@ function startLevel(i, keepScore = true) {
   if (boss && keepHp > 0) boss.hp = keepHp; keepHp = 0;
   buildLayers();
   cam = 0; updateCamera(true);
-  save.reached = Math.max(save.reached, i); save.scoreAt[i] = Math.max(0, score); writeSave();
+  save.unlocked = Math.max(save.unlocked, i); save.reached = i; save.scoreAt[i] = Math.max(0, score); writeSave();
   setState('intro');
 }
 function respawn() {
   resetBoxes(); hintCooldown = 0;
+  ents = ents.filter(e => e.t !== 'toast' && e.t !== 'ball'); if (boss) { boss.glow = boss.tell = 0; boss.timer = Math.max(boss.timer || 0, 120); }
   if (boss && boss.t === 'boss' && boss.hp > 0) { boss.x = (lvl.w - 9) * T; boss.vx = -1; boss.dash = boss.rev = 0; boss.timer = 260; }   // far side, so there is time to look
+  const held = (lvl.def.stay || []).some(z => !lvl.open[z[2]] && ['charlotte', 'gandalf'].some(k => { const q = (cats[k].x + cats[k].w / 2) / T; return q >= z[0] && q <= z[1]; }));
   for (const k of ['charlotte', 'gandalf']) {
     const c = cats[k], d = CAT[k];
+    if (held && !lvl.def.boss && k !== activeKind) continue;
     Object.assign(c, { x: checkpoint.x + (k === activeKind ? 0 : -16), y: checkpoint.y - d.h, vx: 0, vy: 0, hurt: 0, inv: 100, scared: false, stuck: 0 });
     if (c.x < T) c.x = T;
   }
@@ -655,10 +759,12 @@ function puff(x, y, col, n = 8, sp = 1.2, life = 26) { for (let i = 0; i < n; i+
 function sparkle(x, y, n = 6) { for (let i = 0; i < n; i++) particles.push({ x: x + (Math.random() - 0.5) * 10, y: y + (Math.random() - 0.5) * 8, vx: 0, vy: -0.3 - Math.random() * 0.4, life: 30, max: 30, col: Math.random() < 0.5 ? '#FFF4D6' : COL.gold, g: 0 }); }
 function addScore(n, x, y) { score += n; if (x !== undefined) particles.push({ x, y, vx: 0, vy: -0.5, life: 40, max: 40, txt: '+' + n, g: 0 }); }
 
-const OUCH = { bowl: 'SPLASH! COLD WATER!', cuke: 'EEK! A CUCUMBER!', robo: 'BUMPED BY THE ROBO-VAC!', boss: 'THE VACUUM GOT YOU!' };
+const OUCH = { bowl: 'SPLASH! COLD WATER!', cuke: 'EEK! A CUCUMBER!', robo: 'BUMPED BY THE ROBO-VAC!', boss: 'THE VACUUM GOT YOU!', flood: 'SPLASH! COLD WATER!', hob: 'OUCH! HOT PAWS!', ice: 'BONK! AN ICICLE!', creak: 'CREEEAK! THE HUMANS STIRRED!',
+  toast: 'BONK! HOT TOAST!', ball: 'SPLAT! A SNOWBALL!', cord: 'WHIPPED BY THE CORD!' };
 function hurtCat(c, why) {
   if (c.hurt || c.inv > 0 || state !== 'play') return;
   EVENTS.push({ f: frame, ev: 'hurt', why, kind: c.kind, x: +(c.x / T).toFixed(2), y: +(c.y / T).toFixed(2) });
+  if (lvl.toys.q) { lvl.toys.q = 0; c.inv = 100; c.vy = Math.min(c.vy, -2.5); SFX.bounce(); puff(c.x + c.w / 2, c.y + c.h / 2, '#FF9AC0', 14, 1.6, 30); toast('THE COSY BLANKET SAVED YOU!', 130); return; }
   c.hurt = 55; c.vy = -4.5; c.vx = -c.facing * 1.2; c.scared = true; shake = 8;
   SFX.hurt();
   if (why === 'bowl') puff(c.x + c.w / 2, c.y + c.h, '#7FC8F8', 14, 1.6, 30);
@@ -669,7 +775,7 @@ function updateCat(c, I, isActive) {
   const d = CAT[c.kind];
   if (c.inv > 0) c.inv--;
   if (c.hurt) {
-    c.hurt--; c.vy = Math.min(c.vy + GRAV * 0.8, MAXFALL);
+    c.hurt--; if (c.y > 13 * T) c.vy = Math.min(c.vy, -3); c.vy = Math.min(c.vy + GRAV * 0.8, MAXFALL);
     moveX(c, c.vx, boxes()); moveY(c, c.vy, boxes()); if (c.onGround) c.vx *= 0.8;
     if (c.hurt === 0) { lives--; if (lives <= 0) { setState('gameover'); return; } respawn(); }
     return;
@@ -681,7 +787,9 @@ function updateCat(c, I, isActive) {
   c.squeeze = c.kind === 'gandalf' && c.onGround && (solidAt(lx, headTy) || solidAt(rx, headTy));
   let maxV = d.speed * (c.squeeze ? 0.75 : 1);
   if (c.pushing) maxV = 0.9;
-  const target = move * maxV, acc = c.onGround ? d.accel : d.accel * 0.75;
+  const nip = lvl.toys.n > 0, icy = c.onGround ? c.groundTile === 'I' : c.icy; c.icy = icy;
+  if (nip && !c.pushing) maxV *= 1.5;
+  const target = move * maxV, acc = (c.onGround ? d.accel : d.accel * 0.75) * (icy ? (move ? 0.4 : 0.14) : 1);
   c.vx += Math.max(-acc, Math.min(acc, target - c.vx));
   if (!move && Math.abs(c.vx) < 0.05) c.vx = 0;
   if (move) c.facing = move;
@@ -702,7 +810,7 @@ function updateCat(c, I, isActive) {
   // drop through shelves
   if (I.down && c.onGround && c.groundTile === '=') { c.drop = 10; c.y += 1; }
   if (c.drop > 0) c.drop--;
-  c.vy = Math.min(c.vy + GRAV, MAXFALL);
+  c.vy = Math.min(c.vy + GRAV, lvl.toys.g && I.jump && c.vy > 0 ? 1.3 : MAXFALL);   // feather glide: hold JUMP to float down
   // horizontal (Big Bear pushes boxes)
   c.pushing = false;
   const dx = c.vx;
@@ -756,7 +864,7 @@ function followerAI(f, L) {
   I.jump = f.vy < 0 || I.jumpPressed;
   if (f.kind === 'gandalf' && !f.onGround && !f.djUsed && f.vy > -0.4 && lead < -20) I.jumpPressed = true, I.jump = true;
   // some puzzles need the other cat to wait until a door is open
-  const inZone = z => !lvl.doorsOpen && [L, f].some(c => { const q = (c.x + c.w / 2) / T; return q >= z[0] && q <= z[1]; });
+  const inZone = z => !lvl.open[z[2]] && [L, f].some(c => { const q = (c.x + c.w / 2) / T; return q >= z[0] && q <= z[1]; });
   const waiting = (lvl.def.stay || []).some(inZone);
   if (waiting) { I.left = I.right = I.jumpPressed = I.jump = false; if (dist > 34) hint(CAT[f.kind].name + ' IS WAITING. SWAP!'); f.stuck = 0; return I; }
   // teleport if stuck and far
@@ -794,7 +902,13 @@ function updatePlay() {
   updateCat(a, I, true); if (state !== 'play') return;
   updateCat(f, followerAI(f, a), false);
   if (state !== 'play') return;
-  updateEnts(a, f);
+  updateEnts(a, f); if (state !== 'play') return;
+  if (lvl.hobOff > 0) lvl.hobOff--; if (lvl.toys.n > 0) { lvl.toys.n--; if (frame % 2 === 0) particles.push({ x: a.x + a.w / 2, y: a.y + Math.random() * a.h, vx: 0, vy: 0, life: 18, max: 18, col: ['#FF6B6B', '#FFD36B', '#7DFF8A', '#6BD3FF'][(frame >> 1) % 4], g: 0 }); }
+  // creaky boards: fine for a light cat, noisy under a heavy one
+  const board = !lvl.open.R && a.kind === 'charlotte' && tileAt(Math.floor((a.x + a.w / 2) / T), 13) === 'N';
+  if (board) { if (a.onGround && !a.hurt) { lvl.creak += a.wasAir ? 20 : 1; if (frame % 14 === 0) { shake = 2; beep(90 + lvl.creak, 0.12, 'sawtooth', 0.04, -20); } hint('CREAKY! LITTLE SEAGULL IS LIGHTER.'); if (lvl.creak > 55) { lvl.creak = 0; hurtCat(a, 'creak'); } } }
+  else lvl.creak = Math.max(0, lvl.creak - 1);
+  a.wasAir = !a.onGround;
   for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += p.g || 0; p.life--; }
   particles = particles.filter(p => p.life > 0);
   for (const t of toasts) t.t--; toasts = toasts.filter(t => t.t > 0);
@@ -809,11 +923,11 @@ function updateCamera(snap) {
   cam = snap ? target : cam + (target - cam) * 0.1;
   if (lvl.w * T < VW) cam = -(VW - lvl.w * T) / 2;
 }
-function openDoors(why) {
-  if (lvl.doorsOpen) return;
-  lvl.doorsOpen = true; buildLayers(); SFX.lever(); shake = 6;
+function openDoors(why, ch = 'D') {
+  if (lvl.open[ch]) return;
+  lvl.open[ch] = true; lvl.doorsOpen = true; EVENTS.push({ f: frame, ev: 'open', ch }); buildLayers(); SFX.lever(); shake = 6;
   toast(why || 'A DOOR CREAKED OPEN!', 150);
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < lvl.w; x++) if (lvl.grid[y][x] === 'D') puff(x * T + 6, y * T + 6, '#C89060', 3, 1, 30);
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < lvl.w; x++) if (lvl.grid[y][x] === ch) puff(x * T + 6, y * T + 6, '#C89060', 3, 1, 30);
 }
 
 function updateEnts(a, f) {
@@ -822,13 +936,15 @@ function updateEnts(a, f) {
   for (const e of ents) {
     switch (e.t) {
       case 'box': {
+        if (e.hung) break;
         e.vy = Math.min((e.vy || 0) + GRAV, MAXFALL);
         const others = solids.filter(o => o !== e);
         const was = e.onGround;
         if (!was && e.pushDir) { e.vx = e.pushDir * 2.6; e.pushDir = 0; }
         if (e.vx) { moveX(e, e.vx, others); if (e.hitWall) e.vx = 0; }
         moveY(e, e.vy, others);
-        if (e.onGround) { e.vx = 0; e.pushDir = 0; }
+        if (e.onGround && e.groundTile === 'I') { if (e.pushDir) { e.vx = e.pushDir * 1.6; e.pushDir = 0; } }   // crates slide on ice until something stops them
+        else if (e.onGround) { e.vx = 0; e.pushDir = 0; }
         // a box jammed where Big Bear can't get behind it comes home by itself
         if (e.onGround && Math.abs(e.x - e.x0) > 2 && !rectFree({ x: e.x - 18.5, y: e.y - 4, w: 18, h: 16 }, e)) {
           if ((e.jam = (e.jam || 0) + 1) > 120 && Math.abs(a.x - e.x) > 30) { puff(e.x + 6, e.y + 6, '#FFF4D6'); e.x = e.x0; e.y = e.y0; e.vx = 0; e.jam = 0; puff(e.x + 6, e.y + 6, '#FFF4D6'); toast('IT IS BACK WHERE IT STARTED', 120); }
@@ -837,6 +953,7 @@ function updateEnts(a, f) {
         break;
       }
       case 'treat':
+        if (lvl.toys.j) { const dx = a.x + a.w / 2 - e.x - 4, dy = a.y + a.h / 2 - e.y - 2, q = Math.hypot(dx, dy); if (q < 76 && q > 1) { e.x += dx / q * 2.6; e.y += dy / q * 2.6; } }
         if (overlap(e, catRect(a, 2)) || overlap(e, catRect(f, 2))) { e.dead = true; lvl.treatsGot++; addScore(10, e.x, e.y); SFX.treat(); sparkle(e.x + 4, e.y + 2, 4); }
         break;
       case 'feather':
@@ -845,14 +962,14 @@ function updateEnts(a, f) {
       case 'knock': updateKnock(e, a); break;
       case 'bowl': case 'cuke': {
         const hz = { x: e.x + e.hz[0], y: e.y - e.hz[1] + (e.t === 'bowl' ? T - 4 : T - 4) - (T - 4), w: e.hz[2], h: e.hz[3] };
-        hz.y = e.y; if (overlap(hz, ar)) hurtCat(a, e.t);
+        hz.y = e.y; if (overlap(hz, ar)) hurtCat(a, e.flood ? 'flood' : e.t);
         break;
       }
       case 'robo': {
         moveX(e, e.vx, solids);
         const aheadX = Math.floor((e.vx > 0 ? e.x + e.w + 1 : e.x - 1) / T), belowY = Math.floor((e.y + e.h + 2) / T);
         const rowY = Math.floor((e.y + 2) / T);
-        const pen = lvl.def.pen;
+        const pen = e.pen;
         if (e.hitWall || !solidAt(aheadX, belowY) || solidAt(aheadX, rowY - 1) || (pen && (e.vx > 0 ? e.x + e.w > pen[1] * T + T : e.x < pen[0] * T))) e.vx = -e.vx;
         if (overlap(e, ar) && !a.hurt) {
           if (a.vy > 0 && a.y + a.h - e.y < 7) { a.vy = -4.6; a.jumping = false; a.djUsed = false; SFX.bounce(); puff(e.x + 8, e.y, '#FFF4D6', 4); }
@@ -861,11 +978,11 @@ function updateEnts(a, f) {
         break;
       }
       case 'lever':
-        if (!e.on && overlap(e, ar)) { e.on = true; sparkle(e.x + 6, e.y + 6, 10); openDoors(); }
+        if (!e.on && overlap(e, ar)) { e.on = true; sparkle(e.x + 6, e.y + 6, 10); openDoors(undefined, e.ch === 'l' ? 'G' : (lvl.def.links || {}).L || 'D'); }
         break;
       case 'button':
         if (!e.on && overlap({ x: e.x, y: e.y - 2, w: e.w, h: e.h + 2 }, ar) && a.onGround) {
-          if (CAT[a.kind].heavy) { e.on = true; openDoors('CLUNK! BIG BEAR PRESSED THE BUTTON.'); }
+          if (CAT[a.kind].heavy) { e.on = true; openDoors('CLUNK! BIG BEAR PRESSED THE BUTTON.', (lvl.def.links || {})._ || 'D'); }
           else hint("TOO LIGHT! BIG BEAR IS HEAVIER.");
         }
         break;
@@ -875,10 +992,59 @@ function updateEnts(a, f) {
           e.on = true; checkpoint = { x: e.x + 2, y: e.y + 6 }; SFX.check(); toast('CHECKPOINT: A COMFY BED', 110); sparkle(e.x + 8, e.y, 10);
         }
         break;
-      case 'exit':
-        if (overlap(e, ar)) { levelDone(); return; }
+      case 'exit':   // counts even if you leap over the doorway
+        if (overlap({ x: e.x, y: e.y - 5 * T, w: e.w, h: e.h + 5 * T }, ar)) { levelDone(); return; }
         break;
       case 'boss': updateBoss(e, a); break;
+      case 'toaster': updateToaster(e, a); break;
+      case 'snow': updateSnow(e, a); break;
+      case 'shake':
+        if (!e.on && overlap(e, ar)) {
+          if (a.kind === 'charlotte') { e.on = true; shake = 10; SFX.hit(); toast('THUMP! A PARCEL FELL OUT OF THE TREE!', 150); for (let k = 0; k < 14; k++) puff(e.x + 40 + Math.random() * 60, 40 + Math.random() * 70, '#3A8A50', 1, 0.6, 50); const b = ents.find(o => o.hung); if (b) { b.hung = false; b.y0 = 12 * T; } }
+          else hint('TOO LIGHT TO SHAKE A TREE. TRY BIG BEAR!');
+        }
+        break;
+      case 'hob': {
+        const c = frame % 300; e.warm = lvl.hobOff <= 0 && c >= 250; e.on = lvl.hobOff <= 0 && c < 150;
+        if (e.on && overlap({ x: e.x + 2, y: e.y - 2, w: e.w - 4, h: 5 }, ar)) hurtCat(a, 'hob');
+        break;
+      }
+      case 'dial':
+        if (overlap(e, ar)) { if (a.kind === 'charlotte') { if (lvl.hobOff < 420) { if (lvl.hobOff <= 0) toast('CLICK! THE RINGS ARE COOL. SWAP, QUICK!', 150); lvl.hobOff = 540; SFX.lever(); } } else hint('TOO STIFF! BIG BEAR CAN TURN IT.'); }
+        break;
+      case 'icicle':
+        if (e.st === 0) { if (!a.hurt && Math.abs(a.x + a.w / 2 - e.x - 3) < 22 && a.y > e.y) { e.st = 1; e.n = 42; } }
+        else if (e.st === 1) { if (--e.n <= 0) { e.st = 2; e.vy = 0; } }
+        else if (e.st === 2) {
+          e.vy = Math.min(e.vy + 0.25, 5); e.y += e.vy; if (overlap(e, ar)) { hurtCat(a, 'ice'); e.st = 3; }
+          if (solidAt(Math.floor((e.x + 3) / T), Math.floor((e.y + e.h) / T)) || e.y > 13 * T) e.st = 3;
+          if (e.st === 3) { e.n = 200; puff(e.x + 3, e.y + 8, '#CFEFFF', 9, 1.3, 26); SFX.knock(); }
+        } else if (--e.n <= 0) { e.st = 0; e.y = e.y0; }
+        break;
+      case 'rug':
+        if (!e.on && overlap(e, ar)) {
+          if (a.kind === 'gandalf') { e.on = true; lvl.open.R = true; buildLayers(); SFX.lever(); sparkle(e.x, e.y, 14); toast('FWIP! THE RUG HIDES THE CREAKY BOARDS.', 150); }
+          else hint('A TUG FOR SMALL PAWS: LITTLE SEAGULL!');
+        }
+        break;
+      case 'toy':
+        if (e.wait > 0) { e.wait--; break; }
+        if (overlap(e, ar) || overlap(e, fr)) { const d = TOYS[e.k]; lvl.toys[e.k] = e.k === 'n' ? 360 : 1; SFX.feather(); sparkle(e.x + 8, e.y + 8, 14); toast(d.n + ' ' + d.s, 200); if (e.k === 'n') e.wait = 900; else e.dead = true; }
+        break;
+      case 'toast': {
+        e.n++; const q = e.n / e.dur; e.x = e.x1 + (e.x2 - e.x1) * Math.min(1, q); e.y = e.y1 + (e.y2 - e.y1) * q * q - Math.sin(Math.min(1, q) * Math.PI) * 60;
+        if (q >= 1) { e.dead = true; SFX.knock(); puff(e.x + 6, e.y2 + 8, '#D9A05A', 10, 1.4, 26); }
+        else if (q > 0.72 && overlap({ x: e.x + 1, y: e.y + 1, w: 10, h: 10 }, ar)) { hurtCat(a, 'toast'); e.dead = true; }
+        break;
+      }
+      case 'ball':
+        e.x += e.vx; e.spin += e.vx; if (e.x < 8 * T || e.x > lvl.w * T - 20) { e.dead = true; puff(e.x + 5, e.y + 5, '#FFFFFF', 8); }
+        if (overlap({ x: e.x + 3, y: e.y + 3, w: 5, h: 7 }, ar) && !a.hurt) { if (a.vy > 0 && a.y + a.h - e.y < 10) { a.vy = -4.6; a.djUsed = false; a.jumping = false; e.dead = true; puff(e.x + 5, e.y + 5, '#FFFFFF', 10); SFX.bounce(); } else { hurtCat(a, 'ball'); e.dead = true; } }
+        break;
+      case 'crumb':
+        e.vy = Math.min(e.vy + 0.15, 3); moveY(e, e.vy, []); if (frame % 6 === 0) sparkle(e.x + 6, e.y + 4, 1);
+        if (overlap(e, ar) || overlap(e, fr)) { addScore(500, e.x, e.y); levelDone(); return; }
+        break;
       case 'plug':
         if (!e.pulled && boss && boss.hp <= 0 && overlap(e, ar)) {
           if (a.kind === 'gandalf') {
@@ -925,13 +1091,82 @@ function updateKnock(e, a) {
     }
   }
 }
+
+const TOYS = {
+  g: { n: 'FEATHER GLIDE!', s: 'HOLD JUMP TO FLOAT DOWN.' }, n: { n: 'CATNIP!', s: 'ZOOM!' },
+  q: { n: 'COSY BLANKET!', s: 'SAVES YOU FROM ONE BUMP.' }, j: { n: 'JINGLE COLLAR!', s: 'TREATS COME TO YOU.' },
+};
+const dropCrumb = x => ents.push({ t: 'crumb', x, y: 2 * T, w: 13, h: 9, vy: 0 });
+const TOAST = { win: [330, 290, 260], gap: [150, 130, 115], dur: 80 };
+function updateToaster(b, a) {
+  const round = Math.min(2, 3 - b.hp); if (b.flash > 0) b.flash--; if (b.press > 0) b.press--;
+  if (!b.awake) { if (inp.left || inp.right || inp.jump || inp.swap) b.awake = true; else return; }
+  lvl.open['!'] = b.jam <= 0;   // the other cat only waits while Little Seagull is on his errand
+  if (b.hp <= 0) { if (frame % 12 === 0) puff(b.x + 20 + Math.random() * 30, b.y, '#888', 1, 0.5, 40); return; }
+  const lever = { x: b.x - 11, y: b.y + 6, w: 12, h: 20 }, dial = { x: b.x + b.w, y: 11 * T, w: 14, h: 2 * T };
+  if (overlap(lever, catRect(a))) {
+    if (a.kind === 'charlotte') { if (b.jam <= 0 && !b.press && (b.volleys || 0) < (round === 2 ? 2 : 1)) hint('TOO HOT! WAIT UNTIL HE POPS HIS TOAST.'); else if (b.jam <= 0 && !b.press) { b.volleys = 0; b.jam = TOAST.win[round]; b.glow = 0; ents = ents.filter(e => e.t !== 'toast'); SFX.lever(); shake = 6; toast('CLUNK! HE IS JAMMED! SWAP!', 130); EVENTS.push({ f: frame, ev: 'jam' }); } }
+    else hint('TOO STIFF! BIG BEAR CAN JAM IT.');
+  }
+  if (overlap(dial, catRect(a))) {
+    if (a.kind === 'gandalf' && b.jam > 0) {
+      b.hp--; b.jam = 0; b.press = 130; b.flash = 24; b.timer = 150; shake = 10; SFX.hit(); addScore(200, b.x + 30, b.y - 10); EVENTS.push({ f: frame, ev: 'dial', hp: b.hp });
+      puff(b.x + 30, b.y, '#D9A05A', 20, 2, 40); toast(b.hp > 0 ? 'POP! OUT YOU GO! ' + b.hp + ' MORE!' : 'DING! THE TOASTER IS TOAST!', 160);
+      a.x = b.x - 70; a.y = b.y - 20; a.vy = -4; a.vx = -1.5; a.inv = 90;   // he pops out like a slice of bread
+      if (b.hp <= 0) dropCrumb(11 * T);
+    } else if (a.kind === 'gandalf') hint('THE DIAL IS STUCK. BIG BEAR MUST JAM THE LEVER.');
+  }
+  if (b.jam > 0) { if (--b.jam === 0) { b.press = 40; b.timer = 90; toast('SPROING! HE IS LOOSE!', 90); } return; }
+  if (b.glow > 0) {
+    if (--b.glow === 0) {
+      const n = round + 1, cx = a.x + a.w / 2 + a.vx * 14;
+      for (let i = 0; i < n; i++) { const x2 = Math.max(T + 2, Math.min(b.x - 16, cx - 6 + [0, -46, 46][i])); ents.push({ t: 'toast', x: b.x + 20, y: b.y, w: 12, h: 12, x1: b.x + 16 + i * 14, y1: b.y - 6, x2, y2: 13 * T - 12, n: -i * 10, dur: TOAST.dur }); }
+      b.volleys = (b.volleys || 0) + 1; b.timer = TOAST.gap[round]; SFX.bounce();   // his lever cools once the toast is out
+    }
+  } else if (--b.timer <= 0) b.glow = 45;
+}
+const SNOW = { lock: 200, first: 90, win: [300, 260, 220], tell: 45, gap: [170, 140, 120], ball: [1.5, 1.7, 1.9] };
+function updateSnow(b, a) {
+  const round = Math.min(2, 3 - b.hp), S = SNOW; if (b.flash > 0) b.flash--; if (b.press > 0) b.press--;
+  if (!b.awake) { if (inp.left || inp.right || inp.jump || inp.swap) b.awake = true; else return; }
+  if (b.hp <= 0) { b.sag = 999; return; }
+  if (a.onGround && a.y + a.h <= 11 * T + 1 && a.x + a.w > 5 * T + 4 && a.x < 8 * T - 4) {   // the air hose, on top of the wooden step
+    if (a.kind === 'charlotte') { if (b.sag <= 0 && !b.press) { b.sag = S.win[round]; b.tell = 0; SFX.lever(); shake = 5; toast('PFFFT! HE IS FLOPPY! SWAP!', 120); EVENTS.push({ f: frame, ev: 'sag' }); } }
+    else hint('TOO LIGHT! BIG BEAR IS HEAVIER.');
+  }
+  if (b.sag > 0) {
+    if (--b.sag === 0) { b.press = 60; b.timer = S.first; toast('WHOOOMP! HE IS BACK UP!', 90); }
+    if (a.kind === 'gandalf' && overlap({ x: b.x + 6, y: 13 * T - 76, w: 48, h: 17 }, catRect(a))) {
+      b.hp--; b.sag = 0; b.press = S.lock; b.flash = 20; b.timer = S.first; shake = 10; SFX.hit(); addScore(200, b.x + 30, 90); EVENTS.push({ f: frame, ev: 'tug', hp: b.hp });
+      for (const o of ents) if (o.t === 'ball') o.dead = true;
+      a.vx = -4; a.vy = -4; a.inv = 60; puff(b.x + 30, 90, '#FFFFFF', 20, 2, 40);
+      toast(b.hp > 0 ? 'TUG! ' + b.hp + ' MORE!' : 'PBBBBBBT! HE FLEW AWAY!', 160);
+      if (b.hp <= 0) dropCrumb(11 * T);
+    }
+    return;
+  }
+  if (b.tell > 0) {
+    if (--b.tell === 0) { for (const dx of round === 2 ? [-6, 44] : [-6]) ents.push({ t: 'ball', x: b.x + dx, y: 13 * T - 11, w: 11, h: 11, vx: -S.ball[round], spin: 0 }); b.timer = S.gap[round]; SFX.knock(); }
+  } else if (--b.timer <= 0) b.tell = S.tell;
+  // his tummy is soft: it just bumps you back towards the hose
+  if (overlap({ x: b.x + 6, y: b.y, w: b.w - 12, h: b.h }, catRect(a)) && !a.hurt) { a.vx = -3; a.vy = Math.min(a.vy, -2); SFX.bounce(); }
+}
 function updateBoss(b, a) {
   if (!b.awake) { if (inp.left || inp.right || inp.jump || inp.swap) b.awake = true; else return; }   // it waits until you move
   if (b.flash > 0) b.flash--;
   if (b.unplugged) { b.vx *= 0.9; if (frame % 10 === 0) puff(b.x + 6, b.y + 2, '#888', 2, 0.4, 30); return; }
+  if (b.hp <= 0) {
+    b.whip = (b.whip || 0) + 1; const w = b.whip % 300, plug = ents.find(e => e.t === 'plug');
+    if (w >= 200 && plug) { b.wx = w < 245 ? null : b.x + 30 + (w - 245) * 3; if (b.wx !== null && b.wx < plug.x - 8) { if (overlap({ x: b.wx, y: 13 * T - 9, w: 9, h: 9 }, catRect(a))) hurtCat(a, 'cord'); } } else b.wx = undefined;
+  }
   if (b.hp <= 0) { if (frame % 8 === 0) puff(b.x + 22, b.y, '#AAA', 1, 0.5, 30); if (frame % 40 === 0) sparkle(b.x + 15, b.y, 3); return; }
   if (b.stun > 0) { b.stun--; if (frame % 12 === 0) sparkle(b.x + 15, b.y - 4, 2); return; }
   const speed = 0.7 + (3 - b.hp) * 0.35;
+  if (b.shelf > 0) {   // last round: it bumps the shelf legs. Hop, or you slide off.
+    if (--b.shelf === 0) { shake = 14; SFX.hit(); if (a.onGround && a.groundTile === '=') { a.drop = 12; a.y += 1; a.vy = 1; toast('BUMP! IT SHOOK YOU OFF!', 90); } b.timer = 200; }
+    else if (b.shelf % 6 === 0) shake = 3; return;
+  }
+  if (b.hp === 1 && b.timer < 100 && b.dash <= 0 && b.rev <= 0 && a.onGround && a.groundTile === '=') { b.shelf = 45; toast('THE SHELVES ARE SHAKING! HOP!', 60); return; }
   if (b.dash > 0) { b.dash--; }
   else if (b.rev > 0) { b.rev--; if (b.rev === 0) { b.dash = 70; b.vx = Math.sign((a.x + a.w / 2) - (b.x + b.w / 2)) || 1; } }
   else if (--b.timer <= 0) { b.rev = 45; b.timer = 260 + Math.random() * 120; }
@@ -951,14 +1186,15 @@ function hitCheck(b, a) {
 }
 
 function levelDone() {
-  SFX.win();
-  if (lvl.featherGot) { save.feathers[levelIdx] = true; }
-  if (lvl.def.boss) { finishGame(); return; }
-  save.reached = Math.max(save.reached, levelIdx + 1); save.scoreAt[levelIdx + 1] = score; save.best = Math.max(save.best, score); writeSave();
+  SFX.win(); bank();
+  if (levelIdx === LEVELS.length - 1) { finishGame(); return; }
+  save.reached = save.unlocked < levelIdx + 1 || save.reached === levelIdx ? levelIdx + 1 : save.reached;
+  save.unlocked = Math.max(save.unlocked, levelIdx + 1); save.scoreAt[levelIdx + 1] = score; save.best = Math.max(save.best, score); writeSave();
   setState('clear');
 }
+function bank() { if (lvl.featherGot) save.feathers[levelIdx] = true; save.treats[levelIdx] = Math.max(save.treats[levelIdx] || 0, lvl.treatsGot); }
 function finishGame() {
-  save.best = Math.max(save.best, score); save.reached = 0; save.finished = (save.finished || 0) + 1; writeSave();
+  bank(); save.best = Math.max(save.best, score); save.reached = 0; save.unlocked = LEVELS.length - 1; save.finished = (save.finished || 0) + 1; writeSave();
   setState('ending');
 }
 
@@ -967,6 +1203,9 @@ const THEMES = {
   living:  { wall: '#2E2B52', wall2: '#35325E', solid: '#1E1B36', solidHi: '#3D3A66', floor: '#6E4A32', floorHi: '#8A5E3E', floorLn: '#4F3322', wood: '#7A4E2D', woodHi: '#9A6A40', woodLn: '#57361E', base: '#1E1B36', box: 'books' },
   kitchen: { wall: '#21434B', wall2: '#285059', solid: '#16303A', solidHi: '#34606A', floor: '#D0C6B2', floorHi: '#EDE5D2', floorLn: '#8F8573', floor2: '#7C7262', wood: '#5F7F78', woodHi: '#D9D4C7', woodLn: '#40605A', base: '#16303A', box: 'box' },
   bedroom: { wall: '#3A2A50', wall2: '#433160', solid: '#251A36', solidHi: '#4D3B6B', floor: '#6A4A6E', floorHi: '#8A6690', floorLn: '#553A59', wood: '#7A5233', woodHi: '#9B6E46', woodLn: '#58391F', base: '#251A36', box: 'basket' },
+  laundry: { wall: '#2A4058', wall2: '#324A64', solid: '#1A2A3E', solidHi: '#3E5A78', floor: '#8FA6B4', floorHi: '#C4D6E0', floorLn: '#5E7484', wood: '#8A9AA8', woodHi: '#D0DCE4', woodLn: '#5E6E7C', base: '#1A2A3E', box: 'basket' },
+  porch:   { wall: '#141B3A', wall2: '#1C2550', solid: '#3A2C3E', solidHi: '#5C4860', floor: '#6E5A58', floorHi: '#F4F8FF', floorLn: '#4E3E40', wood: '#7A5A48', woodHi: '#F4F8FF', woodLn: '#523A30', base: '#101630', box: 'box' },
+  attic:   { wall: '#38291F', wall2: '#443327', solid: '#22180F', solidHi: '#5E4632', floor: '#80603E', floorHi: '#A8824F', floorLn: '#5A4128', wood: '#8E6A42', woodHi: '#B88E5A', woodLn: '#60452A', base: '#22180F', box: 'box' },
   boss:    { wall: '#2B2540', wall2: '#322B4A', solid: '#1C1730', solidHi: '#3B3358', floor: '#5E4A3A', floorHi: '#7A6250', floorLn: '#45352A', wood: '#6E4A2D', woodHi: '#8E6640', woodLn: '#4E321C', base: '#1C1730', box: 'box' },
 };
 function buildLayers() {
@@ -981,10 +1220,18 @@ function buildLayers() {
     if (lvl.def.theme === 'living') { if ((x / 12) % 2 === 0) F(x + 5, y, 2, 12, th.wall2); if ((x / 12 + y / 12) % 4 === 0) F(x + 4, y + 5, 4, 2, th.wall2); }
     else if (lvl.def.theme === 'kitchen') { if (y > 84) { F(x, y, 12, 1, th.wall2); F(x, y, 1, 12, th.wall2); } else if ((x / 12 + y / 12) % 3 === 0) F(x + 5, y + 5, 2, 2, th.wall2); }
     else if (lvl.def.theme === 'bedroom') { if ((x / 12 + y / 12) % 2 === 0) { F(x + 5, y + 3, 2, 1, th.wall2); F(x + 4, y + 4, 4, 2, th.wall2); F(x + 5, y + 6, 2, 1, th.wall2); } }
+    else if (lvl.def.theme === 'laundry') { if (y > 96) { F(x, y, 12, 1, th.wall2); F(x + ((y / 12) % 2 ? 6 : 0), y, 1, 12, th.wall2); } else if ((x / 12 + y / 12) % 4 === 0) { F(x + 4, y + 4, 4, 4, th.wall2); F(x + 5, y + 3, 1, 1, '#5E86A8'); } }
+    else if (lvl.def.theme === 'porch') { if ((x * 7 + y * 5) % 11 === 0) F(x + (x * 3) % 11, y + (y * 5) % 9, 1, 1, '#C8D8FF'); }
+    else if (lvl.def.theme === 'attic') { F(x, y, 12, 1, th.wall2); if ((x / 12) % 8 === 0) { F(x, y, 6, 12, '#2C2018'); F(x + 5, y, 1, 12, '#54402E'); } }
     else { if ((x / 12) % 3 === 0) F(x, y, 1, 12, th.wall2); }
   }
   // dado rail and skirting board
-  F(0, 100, W, 2, th.wall2); F(0, 150, W, 6, th.base); F(0, 150, W, 1, th.solidHi);
+  if (lvl.def.theme === 'porch') {   // the garden at night: hills, firs, a picket fence
+    for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (x * x + y * y <= 81 && (x - 4) * (x - 4) + (y + 2) * (y + 2) > 60) F(70 + x, 36 + y, 1, 1, '#FFF4D6');
+    for (let x = 0; x < W; x += 2) { const h = 26 + Math.round(Math.sin(x * 0.013) * 10 + Math.sin(x * 0.041) * 4); F(x, 156 - h, 2, h, '#2A3668'); F(x, 156 - h, 2, 2, '#8FA4DC'); }
+    for (let x = 20; x < W; x += 76) for (let i = 0; i < 4; i++) { const w = 8 + i * 6, o = (x * 7) % 30; F(x + o - w / 2, 96 + i * 9, w, 10, '#1C3A44'); F(x + o - w / 2 + 2, 96 + i * 9, w - 4, 2, '#A8C0E0'); }
+    for (let x = 0; x < W; x += 10) { F(x, 134, 6, 22, '#46507E'); F(x + 1, 132, 4, 2, '#DDE8FF'); } F(0, 141, W, 3, '#46507E');
+  } else { F(0, 100, W, 2, th.wall2); F(0, 150, W, 6, th.base); F(0, 150, W, 1, th.solidHi); }
   // tiles
   g = layerTiles.getContext('2d');
   const G = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -1024,8 +1271,11 @@ function buildLayers() {
       if (up !== 'M') G(x, y, T, 2, '#E8ECEF');
       if (ty === 9 && tx >= 46 && tx <= 48) G(x, y + 6, T, 1, '#8A939B');
       if (lvl.def.theme === 'kitchen' && tx === 48 && (ty === 8 || ty === 11)) G(x + 7, y + 1, 2, 9, '#8A939B');
-      if (tx >= 105 && ty === 12) { G(x + 1, y + 2, 10, 7, '#2A2A30'); G(x + 2, y + 3, 8, 1, '#E07030'); }
-      if (tx >= 105 && ty === 11) { G(x + 3, y + 4, 2, 2, '#2A2A30'); G(x + 7, y + 4, 2, 2, '#2A2A30'); }
+      if (lvl.def.theme === 'kitchen' && tx >= 91) { // the big range
+        if (ty === 9) { G(x + 2, y + 3, 3, 3, '#2A2A30'); G(x + 7, y + 3, 3, 3, '#2A2A30'); }
+        if (ty >= 10 && tx % 4 !== 2) { G(x, y + 1, T, 10, '#2A2A30'); if (ty === 11) G(x, y + 6, T, 3, '#E07030'); if (ty === 12) G(x, y + 5, T, 6, '#C9D0D6'); if (ty === 10) G(x, y, T, 2, '#E8ECEF'); }
+      }
+      if (lvl.def.theme === 'laundry') { const m = (tx - 24) % 3; if (ty === 10 || ty === 11) { G(x + (m === 0 ? 5 : 0), y + (ty === 10 ? 3 : 0), m === 1 ? 12 : 7, ty === 10 ? 9 : 8, '#7FC8F8'); if (m === 1) G(x + 3, y + 3, 5, 3, '#DFF4FF'); } if (ty === 9) { G(x + 2, y + 5, 3, 2, m ? '#58C060' : '#E07030'); if (m === 2) G(x + 10, y, 1, T, '#8A939B'); } }
     } else if (c === 'Z') {
       G(x, y, T, T, '#4F6FB0'); G(x, y, T, 3, '#E8E4F0'); G(x, y + 3, T, 1, '#C8C4D8');
       if ((tx % 2) === 0) { G(x + 2, y + 6, 3, 3, '#6F8FD0'); } else G(x + 7, y + 6, 3, 3, '#3F5F98');
@@ -1036,11 +1286,16 @@ function buildLayers() {
       if (left !== '=') { G(x + 1, y + 4, 2, 4, th.woodLn); }
       if (right !== '=') { G(x + 9, y + 4, 2, 4, th.woodLn); }
       if (lvl.def.theme === 'living' && tx >= 18 && tx <= 24 && (left !== '=' || right !== '=')) G(x + (left !== '=' ? 1 : 9), y + 4, 2, 20, th.woodLn);
-    } else if (c === 'D') {
-      if (lvl.doorsOpen) { G(x, y, T, T, '#120F1C'); G(x, y, 2, T, '#5A3A22'); G(x + 10, y, 2, T, '#5A3A22'); if (up !== 'D') G(x, y, T, 2, '#5A3A22'); }
+    } else if (c === 'I') {
+      G(x, y, T, T, '#7FB4E0'); G(x, y, T, 3, '#F4FCFF'); G(x, y + 3, T, 1, '#B8E0F8'); G(x + (tx * 5) % 7, y + 6, 4, 1, '#D8F0FF'); G(x + (tx * 3) % 8 + 1, y + 9, 2, 1, '#A8D4F0');
+    } else if (c === 'N') {
+      const rug = lvl.open.R; G(x, y, T, T, '#8A5E3E'); G(x, y, T, 2, '#C08A58'); G(x, y + 2, 1, 10, '#3E2616'); G(x + 5, y + 5, 2, 1, '#3E2616'); if (tx % 2) G(x + 8, y + 1, 1, 6, '#3E2616');
+      if (rug) { G(x, y, T, 4, '#B04868'); G(x, y + 1, T, 1, tx % 2 ? '#F0C860' : '#E88AA8'); }
+    } else if (c === 'D' || c === 'G') {
+      if (lvl.open[c]) { G(x, y, T, T, '#120F1C'); G(x, y, 2, T, '#5A3A22'); G(x + 10, y, 2, T, '#5A3A22'); if (up !== c) G(x, y, T, 2, '#5A3A22'); }
       else {
         G(x, y, T, T, '#8B5A33'); G(x, y, 1, T, '#5A3A22'); G(x + 11, y, 1, T, '#5A3A22');
-        if (up !== 'D') G(x, y, T, 2, '#5A3A22');
+        if (up !== c) G(x, y, T, 2, '#5A3A22');
         G(x + 3, y + 3, 6, 6, '#7A4C2A'); G(x + 3, y + 3, 6, 1, '#A87040');
         if (down !== 'D' ? false : (lvl.grid[ty + 2] && lvl.grid[ty + 2][tx] !== 'D' && lvl.grid[ty + 1][tx] === 'D')) G(x + 2, y + 10, 2, 2, COL.gold);
       }
@@ -1061,6 +1316,15 @@ function drawDeco(d) {
       R(x, y + 30, 36, 6, '#E8EEF8'); R(x + 17, y, 2, 36, '#5A3A22'); R(x, y + 17, 36, 2, '#5A3A22');
       R(x - 4, y + 36, 44, 3, '#7A5233');
       ctx.globalAlpha = 0.07; R(x - 6, y + 39, 48, 110, '#C8D8FF'); ctx.globalAlpha = 1;
+      break;
+    }
+    case 'lights': for (let i = 0; i < n; i++) { const lx = x + i * T; R(lx, y - 5, T, 1, '#30406A'); R(lx + 5, y - 4, 2, 3, ((f >> 5) + i) % 3 ? ['#FF5050', '#50C0FF', '#FFE050', '#FF80E0'][i % 4] : '#30304A'); } break;
+    case 'bigtree': {
+      const bx = x + 18; R(bx - 5, y + 118, 10, 14, '#5A3A22');
+      for (let i = 0; i < 9; i++) { const w = 14 + i * 8, yy = y + 8 + i * 12; R(bx - w / 2, yy, w, 14, i % 2 ? '#1F5A34' : '#266A3E'); R(bx - w / 2 + 3, yy + 12, w - 6, 2, '#174526'); }
+      R(bx - 2, y, 5, 9, COL.gold); R(bx - 5, y + 3, 11, 3, COL.gold);
+      for (let i = 0; i < 26; i++) { const yy = 14 + i * 4, lx = bx + Math.round(Math.sin(i * 2.3) * (3 + i * 1.3)); R(lx, y + yy, 2, 2, ((f >> 4) + i) % 3 ? ['#FF5050', '#50C0FF', '#FFE050', '#FF80E0'][i % 4] : '#30202A'); }
+      R(x - 20, y + 122, 13, 10, '#C0392B'); R(x - 15, y + 122, 2, 10, COL.gold);
       break;
     }
     case 'clock': R(x + 1, y, 10, 12, '#5A3A22'); R(x + 2, y + 1, 8, 8, '#F0E6CC'); R(x + 5, y + 2, 1, 4, COL.dark); R(x + 5, y + 5, 3, 1, COL.dark); R(x + 5, y + 9, 2, 3 + (f >> 5) % 2, COL.gold); break;
@@ -1101,23 +1365,31 @@ function drawDeco(d) {
 // what this object means for the cat you are playing RIGHT NOW (null = nothing happens for this cat)
 function signFor(e) { const bear = activeKind === 'charlotte'; switch (e.t) {
   case 'bowl': case 'cuke': case 'robo': return 'hurt';
+  case 'hob': return e.on || e.warm ? 'hurt' : null;
+  case 'icicle': return e.st < 3 ? 'hurt' : null;
+  case 'toast': case 'ball': return 'hurt';
+  case 'toy': return e.wait > 0 ? null : 'get';
+  case 'shake': return bear && !e.on ? 'use' : null;
+  case 'dial': return bear ? 'use' : null;
+  case 'rug': return !bear && !e.on ? 'use' : null;
   case 'boss': return e.hp > 0 && e.stun <= 0 ? 'hurt' : null;
   case 'knock': return bear ? 'smash' : null;
   case 'treat': case 'feather': case 'golden': return 'get';
-  case 'box': return bear ? 'use' : null;
+  case 'box': return bear && !e.hung ? 'use' : null;
   case 'lever': return e.on ? null : 'use';
   case 'button': return e.on ? null : bear ? 'use' : null;
   case 'plug': return e.pulled || !boss || boss.hp > 0 ? null : bear ? null : 'use'; } return null; }
-const WANT = { box: 'charlotte', button: 'charlotte', plug: 'gandalf' };
+const WANT = { shake: 'charlotte', dial: 'charlotte', rug: 'gandalf', box: 'charlotte', button: 'charlotte', plug: 'gandalf' };
 const late = [];
 function drawEnts() {
   const cx = Math.round(cam), th = THEMES[lvl.def.theme];
   for (const e of ents) {
     const x = Math.round(e.x - cx), y = Math.round(e.y);
-    if (x < -40 || x > VW + 40) continue;
+    if (x < -90 || x > VW + 40) continue;
     const sg = signFor(e), near = Math.abs(active().x - e.x) < 110;
     const put = (key, w, h, dx, dy, paint) => { const c = rimmed(key + sg, w, h, sg, 1, paint); ctx.drawImage(c, x + dx - c.m, y + dy - c.m); };
     const nod = (frame >> 4) % 2;
+    if (drawNew(e, x, y, sg, near, nod, put)) continue;
     if (sg === 'hurt') {
       if (e.t === 'cuke') put('cuke', 20, 10, -4, -6, () => ctx.drawImage(ITEM.cuke2, 0, 0));
       else if (e.t === 'bowl') put('bowl', 20, 9, -4, -5, () => ctx.drawImage(ITEM.bowl2, 0, 0));
@@ -1135,7 +1407,7 @@ function drawEnts() {
       if (e.t === 'button') { put('button', 14, 7, -1, -3, () => { R(1, 5, 12, 2, '#3A4048'); R(3, 1, 8, 4, SIGN.use); R(3, 1, 8, 1, '#D8F0FF'); }); icon('use', x + 6, y - 7 - nod); continue; }
       if (e.t === 'plug') { halo(x + 6, y + 6, 10 + nod * 2); icon('use', x + 6, y - 4 - nod); }
     }
-    if (!sg && near && WANT[e.t] && !e.on && !e.pulled && !(e.t === 'plug' && boss.hp > 0) && WANT[e.t] !== activeKind) { const f = FACE[WANT[e.t]]; ctx.drawImage(f, Math.round(x + e.w / 2 - f.width / 2), y - f.height - 3 - nod); }
+    if (!sg && near && WANT[e.t] && !e.on && !e.pulled && !e.hung && !(e.t === 'plug' && boss.hp > 0) && WANT[e.t] !== activeKind) { const f = FACE[WANT[e.t]]; ctx.drawImage(f, Math.round(x + e.w / 2 - f.width / 2), y - f.height - 3 - nod); }
     switch (e.t) {
       case 'olaf': {
         const bob = Math.round(Math.sin(frame * 0.05) * 2);
@@ -1202,8 +1474,88 @@ function drawEnts() {
       const x1 = boss.x + 2 - cx, x2 = plug.x + 3 - cx, yy = 154;
       ctx.fillRect(Math.round(Math.min(x1, x2)), yy, Math.round(Math.abs(x2 - x1)), 1);
       ctx.fillRect(Math.round(x2), plug.y + 6, 1, yy - plug.y - 6);
+      if (boss.wx !== undefined) { if (boss.wx === null) { if ((frame >> 2) % 2) R(Math.min(x1, x2), yy - 2, Math.abs(x2 - x1), 2, SIGN.hurt); icon('hurt', boss.x + 40 - cx, 142); } else { const w = Math.round(boss.wx - cx); R(w - 1, yy - 9, 11, 10, KEY); R(w, yy - 8, 9, 3, SIGN.hurt); R(w, yy - 8, 3, 8, SIGN.hurt); R(w + 6, yy - 8, 3, 8, SIGN.hurt); icon('hurt', w + 4, yy - 12); } }
     }
   }
+}
+// everything added in version 2; returns true when the object is fully drawn
+function drawNew(e, x, y, sg, near, nod, put) {
+  switch (e.t) {
+    case 'bowl': if (!e.flood) return false; {
+      const w = Math.round(Math.sin(frame * 0.06 + e.x) * 1); R(x, y - 2 + w, 12, 12 - w, '#2E6FB8'); R(x, y - 2 + w, 12, 2, SIGN.hurt); R(x + 2, y + w, 5, 1, '#A8DCFF'); R(x + ((frame >> 3) + e.x) % 10, y + 5, 2, 1, '#6FB4F0');
+      if (Math.round(e.x / T) % 3 === 0) late.push([x + 6, y - 7 - nod]); return true; }
+    case 'hob': {
+      R(x, y, 24, 3, '#3A3A40'); if (e.on) { R(x + 1, y, 22, 2, (frame >> 2) % 2 ? '#FF6A3A' : '#FFB040'); for (let i = 0; i < 4; i++) R(x + 3 + i * 5, y - 3 - ((frame >> 2) + i) % 3, 2, 4, i % 2 ? '#FFD36B' : SIGN.hurt); late.push([x + 12, y - 9 - nod]); }
+      else if (e.warm) { R(x + 1, y, 22, 2, (frame >> 2) % 2 ? '#C04030' : '#6A3030'); late.push([x + 12, y - 5 - nod]); }
+      else R(x + 2, y, 20, 1, '#6A7078');
+      return true; }
+    case 'dial': {
+      const on = lvl.hobOff > 0, a = on ? 0 : 1; R(x - 2, y - 2, 16, 16, '#C9D0D6'); R(x - 2, y + 14, 16, 1, '#8A939B');
+      const knob = () => { R(2, 1, 8, 10, '#3A4048'); R(1, 2, 10, 8, '#3A4048'); R(a ? 5 : 2, a ? 2 : 5, a ? 2 : 6, a ? 6 : 2, '#FFF4D6'); };
+      if (sg) put('dial' + a, 12, 12, 0, 0, knob); else { ctx.save(); ctx.translate(x, y); knob(); ctx.restore(); }
+      if (on) { const w = Math.round(16 * lvl.hobOff / 540); R(x - 2, y - 6, 16, 2, KEY); R(x - 2, y - 6, w, 2, SIGN.use); } else if (sg) icon('use', x + 6, y - 5 - nod); else break;
+      return true; }
+    case 'shake': if (sg) icon('use', x + 6, y + 8 - nod); else if (!e.on && near) break; return true;
+    case 'icicle': {
+      if (e.st === 3) return true; const j = e.st === 1 ? ((frame >> 1) % 2) * 2 - 1 : 0;
+      put('ice', 7, 12, j, 0, () => { R(0, 0, 7, 3, '#F4FCFF'); R(1, 3, 5, 4, '#BFE8FF'); R(2, 7, 3, 3, '#BFE8FF'); R(3, 10, 1, 2, '#8FD0F8'); R(2, 1, 1, 6, '#FFFFFF'); });
+      if (e.st) late.push([x + 3, y - 4]); return true; }
+    case 'rug': if (e.on) return true; {
+      const roll = () => { R(0, 4, 12, 8, '#B04868'); R(1, 3, 10, 9, '#B04868'); R(3, 5, 6, 5, '#E88AA8'); R(5, 7, 2, 2, '#7A2C48'); R(0, 11, 12, 1, '#F0C860'); };
+      if (sg) { put('rug', 12, 12, 0, 0, roll); icon('use', x + 6, y - 2 - nod); return true; } ctx.save(); ctx.translate(x, y); roll(); ctx.restore(); break; }
+    case 'toy': {
+      if (e.wait > 0) return true; const bob = Math.round(Math.sin(frame * 0.07) * 2); halo(x + 8, y + 7, 12); const im = ITEM['toy' + e.k]; put('toy' + e.k, im.width, im.height, 2, 1 + bob, () => ctx.drawImage(im, 0, 0)); if (frame % 24 === 0) sparkle(e.x + 8, e.y + 6, 1); return true; }
+    case 'toast': {
+      if (e.n < 0) return true; const q = Math.max(0.25, Math.min(1, e.n / e.dur)), w = Math.round(9 * q), gx = Math.round(e.x2 + 6 - cam); R(gx - w, 13 * T - 2, w * 2, 2, SIGN.hurt); R(gx - w + 1, 13 * T, w * 2 - 2, 1, KEY); if (nod) late.push([gx, 13 * T - 5]);
+      put('toast', 12, 12, 0, 0, () => { R(0, 0, 12, 12, '#8A5228'); R(1, 1, 10, 10, '#E0A860'); R(3, 4, 2, 2, COL.dark); R(7, 4, 2, 2, COL.dark); R(4, 8, 4, 1, COL.dark); }); return true; }
+    case 'ball': put('ball', 11, 11, 0, 0, () => { R(1, 0, 9, 11, '#FFFFFF'); R(0, 1, 11, 9, '#FFFFFF'); R(2, 3, 2, 2, COL.dark); R(7, 3, 2, 2, COL.dark); R(3, 8, 5, 1, COL.dark); R(8, 8, 2, 2, '#C8D8F0'); }); late.push([x + 5, y - 4 - nod]); return true;
+    case 'crumb': halo(x + 6, y + 4, 11 + nod); ctx.drawImage(ITEM.golden, x, y, 13, 9); return true;
+    case 'box': if (!e.parcel) return false; {
+      const pc = () => { R(0, 0, 12, 12, '#C0392B'); R(5, 0, 2, 12, COL.gold); R(0, 5, 12, 2, COL.gold); R(3, -2, 3, 2, COL.gold); R(6, -2, 3, 2, COL.gold); };
+      if (e.hung) { R(x + 5, y - 6, 1, 6, '#FFF4D6'); ctx.save(); ctx.translate(x, y); pc(); ctx.restore(); return true; }
+      if (sg) { put('parcel', 12, 12, 0, 0, pc); icon('use', x + 6, y - 5 - nod); return true; } ctx.save(); ctx.translate(x, y); pc(); ctx.restore(); break; }
+    case 'toaster': drawToaster(e, x, y, nod); return true;
+    case 'snow': drawSnow(e, x, nod); return true;
+    default: return false;
+  }
+  if (near && WANT[e.t] && WANT[e.t] !== activeKind) { const f = FACE[WANT[e.t]]; ctx.drawImage(f, Math.round(x + e.w / 2 - f.width / 2), y - f.height - 3 - nod); }
+  return true;
+}
+const wantFace = (k, x, y) => { const f = FACE[k]; ctx.drawImage(f, Math.round(x - f.width / 2), Math.round(y - f.height)); };
+const bar = (x, y, w, q) => { R(x - 1, y - 1, w + 2, 5, KEY); R(x, y, w, 3, '#4A3A50'); R(x, y, Math.max(0, Math.round(w * q)), 3, COL.gold); };
+function drawToaster(b, x, y, nod) {
+  const jam = b.jam > 0, dead = b.hp <= 0, j = b.glow > 0 ? (frame >> 1) % 2 : 0, c = b.flash && (frame >> 1) % 2 ? '#FFFFFF' : '#C4CCD4'; x += j;
+  R(x + 14, y - 4, 16, 5, b.glow > 0 ? '#FF7A3A' : '#3A3A40'); R(x + 42, y - 4, 16, 5, b.glow > 0 ? '#FF7A3A' : '#3A3A40');
+  if (b.glow > 0) { R(x + 16, y - 10, 12, 8, '#E0A860'); R(x + 44, y - 10, 12, 8, '#E0A860'); late.push([x + 36, y - 14 - nod]); }
+  R(x + 2, y, 68, 48, '#6A727C'); R(x, y + 3, 72, 42, '#6A727C'); R(x + 3, y + 1, 66, 44, c); R(x + 1, y + 4, 70, 38, c); R(x + 5, y + 3, 62, 2, '#F4F8FF'); R(x + 1, y + 38, 70, 6, '#8A939B');
+  R(x + 4, y + 48, 8, 1, COL.dark); R(x + 60, y + 48, 8, 1, COL.dark);
+  if (dead) { text('X', x + 18, y + 15, COL.dark, 2, 'left', false); text('X', x + 42, y + 15, COL.dark, 2, 'left', false); R(x + 28, y + 33, 14, 2, COL.dark); }
+  else if (jam) { R(x + 17, y + 20, 12, 2, COL.dark); R(x + 43, y + 20, 12, 2, COL.dark); R(x + 30, y + 30, 12, 4, COL.dark); }
+  else { const d = active().x < b.x + 30 ? 0 : 6; for (const ex of [17, 43]) { R(x + ex, y + 14, 12, 11, '#FFF4D6'); R(x + ex + d, y + 18, 6, 6, b.glow > 0 ? SIGN.hurt : COL.dark); R(x + ex - 1, y + 12, 14, 3, COL.dark); } R(x + 26, y + 32, 20, 3, COL.dark); for (let i = 0; i < 4; i++) R(x + 28 + i * 5, y + 32, 2, 2, '#FFF4D6'); }
+  // the lever Big Bear jams, and the dial Little Seagull turns
+  const ly = jam || b.press > 0 ? y + 22 : y + 8, cool = (b.volleys || 0) >= (b.hp === 1 ? 2 : 1), bear = activeKind === 'charlotte';
+  R(x - 3, y + 6, 3, 24, '#4A525C'); R(x - 11, ly - 1, 11, 7, KEY); R(x - 10, ly, 10, 5, dead ? '#8A939B' : bear && !jam && cool ? SIGN.use : (frame >> 3) % 2 ? '#C04040' : '#FF7A3A');
+  if (!dead && !jam && !b.press && cool) { if (bear) icon('use', x - 6, ly - 4 - nod); else wantFace('charlotte', x - 6, ly - 4 - nod); }
+  const dx = Math.round(b.x + b.w - cam); R(dx, 11 * T - 2, 14, 26, '#4A525C'); R(dx + 1, 11 * T - 1, 12, 24, '#8A939B'); R(dx + 2, 11 * T + 5, 10, 10, jam && !bear ? SIGN.use : '#E8ECEF'); R(dx + 6, 11 * T + (jam ? 5 : 9), 2, 6, COL.dark);
+  if (jam) { bar(x + 6, y - 14, 60, b.jam / TOAST.win[Math.min(2, 3 - b.hp)]); if (bear) wantFace('gandalf', dx + 7, 11 * T - 5 - nod); else icon('use', dx + 7, 11 * T - 5 - nod); }
+}
+function drawSnow(b, x, nod) {
+  const fl = 13 * T, sag = b.sag > 0, c = b.flash && (frame >> 1) % 2 ? '#FFD0D0' : '#F4F8FF', o = '#7088B8', hx0 = 5 * T - Math.round(cam), bear = activeKind === 'charlotte';
+  const hose = (lit) => { R(hx0 + 4, 11 * T - 3, 28, 3, lit); R(hx0 + 4, 11 * T - 3, 28, 1, '#FFFFFF'); R(hx0 + 36, fl - 2, Math.max(0, x - hx0 - 36), 2, '#58708A'); };
+  if (b.hp <= 0) { hose('#5A6068'); R(x + 4, fl - 6, 52, 6, c); R(x + 4, fl - 1, 52, 1, o); return; }
+  const j = sag ? 0 : Math.round(Math.sin(frame * 0.08)), k = sag ? 4 : 0;
+  const blob = (bx, by, w, h) => { R(bx + 2, by, w - 4, h, o); R(bx, by + 2, w, h - 4, o); R(bx + 3, by + 1, w - 6, h - 2, c); R(bx + 1, by + 3, w - 2, h - 6, c); };
+  const top = sag ? fl - 86 : fl - 104;
+  blob(x, sag ? fl - 40 : fl - 46, 60, sag ? 40 : 46); blob(x + 8 + j, sag ? fl - 62 : fl - 76, 44, sag ? 26 : 34);
+  const hx = x + 14 + j * 2 + (sag ? -10 : 0), ey = top + 11 + k; blob(hx, top + k, 32, 26);
+  R(hx + 4, top - 8 + k, 24, 10, COL.dark); R(hx, top + 1 + k, 32, 3, COL.dark); R(hx + 4, top - 2 + k, 24, 2, '#D9534F');
+  if (sag) { text('X', hx + 6, ey - 1, COL.dark, 1, 'left', false); text('X', hx + 17, ey - 1, COL.dark, 1, 'left', false); } else { R(hx + 7, ey, 3, 3, COL.dark); R(hx + 18, ey, 3, 3, COL.dark); R(hx + 5, ey - 3, 6, 1, COL.dark); R(hx + 17, ey - 3, 6, 1, COL.dark); }
+  R(hx + 9, ey + 5, 8, 3, '#F08030');
+  const sy = sag ? fl - 74 : fl - 80; if (sag && !bear) { const g = nod ? SIGN.use : '#FFF4D6'; R(x + 10, sy - 2, 40, 10, g); R(x + 14, sy + 5, 11, 11, g); } R(x + 12, sy, 36, 6, '#D93A3A'); R(x + 16, sy + 5, 7, 9, '#D93A3A'); R(x + 16, sy + 12, 7, 2, '#FFF4D6');
+  if (sag) { if (bear) wantFace('gandalf', x + 44, sy - 6 - nod); else icon('use', x + 44, sy - 6 - nod); bar(x, fl - 112, 60, b.sag / SNOW.win[Math.min(2, 3 - b.hp)]); }
+  if (b.tell > 0) { const z = Math.round(4 + (1 - b.tell / SNOW.tell) * 7); R(x - 11, fl - z - 1, z + 2, z + 2, SIGN.hurt); R(x - 10, fl - z, z, z, '#FFFFFF'); late.push([x - 4, fl - 16 - nod]); }
+  hose(sag ? '#5A6068' : b.press ? '#C04040' : bear ? SIGN.use : '#58C878');
+  if (!sag && !b.press) { if (bear) icon('use', hx0 + 18, 11 * T - 6 - nod); else wantFace('charlotte', hx0 + 18, 11 * T - 6 - nod); }
 }
 function drawBox(x, y, style) {
   if (style === 'books') {
@@ -1252,10 +1604,14 @@ function drawCat(c, isActive) {
   else if (!c.onGround) pose = 'jump';
   else if (c.pushing && sp.push) pose = 'push';
   else if (Math.abs(c.vx) > 0.2) pose = (Math.floor(c.anim * 2) % 2) ? 'run2' : 'run1';
+  c.idle = pose === 'idle' && !c.squeeze ? (c.idle || 0) + 1 : 0;
+  const loaf = c.idle > 260, blink = c.idle > 20 && frame % (c.kind === 'gandalf' ? 170 : 210) < 8;
+  if (blink) pose = 'blink'; else if (!loaf && c.idle > 40 && frame % 130 > 112) pose = 'flick';
   const img = sp[pose][c.facing > 0 ? 0 : 1];
   let dx = Math.round(c.x + c.w / 2 - img.width / 2 - Math.round(cam)) + (c.facing > 0 ? 3 : -3), dy = Math.round(c.y + c.h - img.height + 1);
   if (c.inv > 0 && (frame >> 2) % 2) ctx.globalAlpha = 0.4;
-  ctx.drawImage(img, dx, dy);
+  if (loaf) { const cut = 5; ctx.drawImage(img, 0, 0, img.width, img.height - cut, dx, dy + cut, img.width, img.height - cut); }   // a loaf: legs tucked in
+  else ctx.drawImage(img, dx, dy);
   ctx.globalAlpha = 1;
   if (c.scared && c.hurt) text('!', c.x + c.w / 2 - cam - 2, dy - 10, COL.gold, 1, 'left');
   if (isActive && !c.hurt) { const ax = Math.round(c.x + c.w / 2 - cam), ay = dy - 5 + Math.round(Math.sin(frame * 0.15)); R(ax - 2, ay, 5, 1, COL.gold); R(ax - 1, ay + 1, 3, 1, COL.gold); R(ax, ay + 2, 1, 1, COL.gold); }
@@ -1281,13 +1637,15 @@ function drawHUD() {
   R(0, 0, VW, 12, 'rgba(18,15,28,.82)');
   const a = active();
   ctx.drawImage(FACE[a.kind], 2 + SL, a.kind === 'gandalf' ? -1 : 1, a.kind === 'gandalf' ? 12 : 11, a.kind === 'gandalf' ? 12 : 10);
-  text(CAT[a.kind].name, 16 + SL, 3, a.kind === 'charlotte' ? '#D8B898' : '#FFF4D6');
-  let x = 16 + SL + textW(CAT[a.kind].name) + 8;
+  const need = 32 + (lvl.treats ? 60 : 0) + (boss ? textW(lvl.def.boss) + 27 : 0) + (Object.values(lvl.toys).some(Boolean) ? 14 : 0), roomy = 16 + SL + textW('LITTLE SEAGULL') + 8 + need < VW - SR - 90;   // small screens: the face is enough
+  if (roomy) text(CAT[a.kind].name, 16 + SL, 3, a.kind === 'charlotte' ? '#D8B898' : '#FFF4D6');
+  let x = 16 + SL + (roomy ? textW(CAT[a.kind].name) + 8 : 0);
   for (let i = 0; i < 3; i++) text('♥', x + i * 7, 3, i < lives ? '#F06070' : '#4A3A50', 1, 'left', false);
   x += 24;
   if (lvl.treats) { ctx.drawImage(ITEM.treat, x, 3); text(lvl.treatsGot + '/' + lvl.treats, x + 11, 3, COL.text); x += 11 + textW(lvl.treatsGot + '/' + lvl.treats) + 6; }
   if (lvl.feather) { ctx.globalAlpha = lvl.featherGot ? 1 : 0.3; ctx.drawImage(ITEM.feather, x, 0, 8, 10); ctx.globalAlpha = 1; x += 12; }
-  if (boss) { text('VACUUM', x, 3, '#E8A0A0'); x += 40; for (let i = 0; i < 3; i++) R(x + i * 6, 3, 4, 6, i < boss.hp ? '#E04848' : '#4A3A50'); x += 22; }
+  if (boss) { text(lvl.def.boss, x, 3, '#E8A0A0'); x += textW(lvl.def.boss) + 5; for (let i = 0; i < 3; i++) R(x + i * 6, 3, 4, 6, i < boss.hp ? '#E04848' : '#4A3A50'); x += 22; }
+  for (const k in lvl.toys) if (lvl.toys[k]) { if (k !== 'n' || lvl.toys.n > 90 || (frame >> 3) % 2) ctx.drawImage(ITEM['toy' + k], x, 0); x += 14; }
   text(String(score).padStart(5, '0'), VW - SR - 56, 3, COL.gold, 1, 'right');
   // sound + pause icons (tap targets)
   const sx = VW - SR - 42; R(sx, 4, 2, 4, COL.text); R(sx + 2, 3, 2, 6, COL.text);
@@ -1306,6 +1664,7 @@ function drawWorld() {
    ctx.globalAlpha = 1;
   ctx.drawImage(layerTiles, -cx, 0);
   if (VH > WORLD_H) { const th = THEMES[lvl.def.theme]; R(-4, WORLD_H, VW + 8, VH - WORLD_H, th.floorLn); R(-4, WORLD_H, VW + 8, 1, 'rgba(0,0,0,.25)'); }
+  if (lvl.def.theme === 'porch') for (let i = 0; i < 40; i++) { const sx = ((i * 53 + Math.sin(frame * 0.01 + i) * 14 - cx * (0.3 + i % 3 * 0.2)) % VW + VW) % VW, sy = (i * 37 + frame * (0.3 + i % 3 * 0.15)) % 156; R(sx, sy, 1 + (i % 3 === 0), 1 + (i % 3 === 0), '#FFFFFF'); }
   olafNear = false;
   drawEnts();
   drawCat(follower(), false); drawCat(active(), true);
@@ -1344,11 +1703,11 @@ function drawTitle() {
   text('A 3 AM ADVENTURE', VW / 2, 56, '#C8C0F0', 1, 'center');
   const items = menuItems();
   items.forEach((it, i) => {
-    const y = 76 + i * 16, sel = i === menuSel;
+    const y = 72 + i * 15, sel = i === menuSel;
     const w = textW(it.label) + 16; const x = Math.round(VW / 2 - w / 2);
     if (sel) { R(x, y - 3, w, 13, 'rgba(224,176,64,.25)'); text('>', x + 2, y, COL.gold, 1, 'left'); }
     text(it.label, VW / 2, y, sel ? COL.text : '#A8A0C8', 1, 'center');
-    menuRects[i] = [x, y - 4, w, 16];
+    menuRects[i] = [x, y - 4, w, 15];
   });
   if (save.best) text('BEST SCORE ' + save.best, VW / 2, 146, '#C8C0F0', 1, 'center');
   text(isTouch ? 'TAP TO CHOOSE' : 'ARROWS MOVE  SPACE JUMP  SHIFT SWAP', VW / 2, 166, '#5A5090', 1, 'center', false);
@@ -1357,6 +1716,7 @@ let menuRects = [];
 function menuItems() {
   const items = [{ label: 'NEW GAME', go: () => { score = 0; if (save.how) setState('story'); else showHow(() => setState('story')); } }];
   if (save.reached > 0 && save.reached < LEVELS.length) items.push({ label: 'CONTINUE: ' + LEVELS[save.reached].name, go: () => { score = save.scoreAt[save.reached] || 0; startLevel(save.reached); } });
+  if (save.unlocked > 0) items.push({ label: 'PICK A ROOM', go: () => { roomSel = 0; setState('rooms'); } });
   items.push({ label: 'HOW TO PLAY', go: () => showHow(() => { setState('title'); }) });
   items.push({ label: 'SOUND: ' + (soundOn ? 'ON' : 'OFF'), go: () => toggleSound() });
   return items;
@@ -1385,7 +1745,7 @@ function drawHow() {
     ctx.globalAlpha = 0.85; ctx.drawImage(SPR.olaf, L + 28, 128 + oy); ctx.globalAlpha = 1; text('OLAF KNOWS THINGS. STAND NEAR HIM.', L + 52, 134 + oy, '#BFE3FF');
   } else {
     const thing = (kind, key, im, x, y) => { const k = rimmed('how' + key, im.width, im.height, kind, 1, () => ctx.drawImage(im, 0, 0)); ctx.drawImage(k, Math.round(x - k.width / 2), Math.round(y - k.height)); };
-    icon('hurt', L + 8, 18 + oy); text('THESE COST A HEART. JUMP OVER THEM.', L + 20, 10 + oy, SIGN.hurt);
+    icon('hurt', L + 8, 18 + oy); text('ANYTHING WITH THIS SIGN COSTS A HEART.', L + 20, 10 + oy, SIGN.hurt);
     thing('hurt', 'c', ITEM.cuke2, L + 40, 40 + oy); text('CUCUMBER', L + 40, 44 + oy, COL.text, 1, 'center');
     thing('hurt', 'b', ITEM.bowl2, L + 130, 40 + oy); text('WATER BOWL', L + 130, 44 + oy, COL.text, 1, 'center');
     drawRobot(L + 222, 30 + oy, true); text('ROBO-VAC', L + 230, 44 + oy, COL.text, 1, 'center'); text('(BOUNCY ON TOP!)', L + 230, 53 + oy, '#A8A0C8', 1, 'center');
@@ -1402,6 +1762,27 @@ function drawHow() {
 function drawRobot(x, y, right) {
   const c = rimmed('robohow' + right, 18, 10, 'hurt', 1, () => { R(3, 0, 12, 2, '#E4E8EC'); R(1, 2, 16, 7, '#9AA0A8'); R(0, 5, 18, 3, '#7C828C'); R(2, 9, 14, 1, COL.dark); const ex = right ? 9 : 3; R(ex, 3, 2, 3, '#FFF'); R(ex + 4, 3, 2, 3, '#FFF'); });
   ctx.drawImage(c, x - c.m, y - c.m);
+}
+let roomSel = 0;
+const roomRect = i => { const w = Math.min(104, Math.floor((VW - SL - SR - 24) / 3)), x = Math.round(VW / 2 - (w * 3 + 12) / 2) + (i % 3) * (w + 6); return [x, 34 + Math.floor(i / 3) * 42, w, 36]; };
+const roomTreats = i => LEVELS[i].map.join('').split('t').length - 1, roomFeather = i => LEVELS[i].map.join('').includes('f');
+function drawRooms() {
+  R(0, 0, VW, VH, '#141030'); text('PICK A ROOM', VW / 2, 8, COL.gold, 2, 'center'); text('< BACK', 6 + SL, 10, '#A8A0C8');
+  LEVELS.forEach((d, i) => {
+    const [x, y, w, h] = roomRect(i), open = i <= save.unlocked, sel = i === roomSel; R(x, y, w, h, sel ? COL.gold : '#3A3568'); R(x + 1, y + 1, w - 2, h - 2, open ? '#28234E' : '#1A1636');
+    if (!open) { text('?', x + w / 2, y + 11, '#5A5090', 2, 'center'); return; }
+    const nm = d.name.replace(/^The /, '').toUpperCase(); text((d.boss ? 'BOSS' : 'ROOM ' + (i - Math.floor(i / 3) + 1)), x + 5, y + 5, d.boss ? SIGN.hurt : '#A8A0C8'); text(nm, x + 5, y + 14, COL.text);
+    if (roomTreats(i)) { ctx.drawImage(ITEM.treat, x + 5, y + 25); text((save.treats[i] || 0) + '/' + roomTreats(i), x + 17, y + 25, '#C8C0F0'); }
+    if (roomFeather(i)) { ctx.globalAlpha = save.feathers[i] ? 1 : 0.25; ctx.drawImage(ITEM.feather, x + w - 15, y + 22); ctx.globalAlpha = 1; }
+  });
+  text(isTouch ? 'TAP A ROOM' : 'ARROWS AND ENTER', VW / 2, 164, '#5A5090', 1, 'center', false);
+}
+function updateRooms() {
+  frame++; const go = i => { if (i <= save.unlocked) { score = 0; startLevel(i); } };
+  if (pressed.left) roomSel = (roomSel + 8) % 9; if (pressed.right) roomSel = (roomSel + 1) % 9; if (pressed.up) roomSel = (roomSel + 6) % 9; if (pressed.down) roomSel = (roomSel + 3) % 9;
+  for (let i = 0; i < 9; i++) if (tapIn(...roomRect(i))) { roomSel = i; return go(i); }
+  if (tapIn(0, 0, 60 + SL, 28) || pressed.pause) return setState('title');
+  if (pressed.confirm && stateT > 10) go(roomSel);
 }
 function drawStory() {
   R(0, 0, VW, VH, '#0C0A18');
@@ -1420,9 +1801,28 @@ function drawCard(lines, sub) {
   lines.forEach((l, i) => text(l[0], VW / 2, l[2] !== undefined ? l[2] : 50 + i * 16, l[1] || COL.text, l[3] || 1, 'center'));
   if (sub && (frame >> 4) % 2) text(sub, VW / 2, 150, '#A8A0C8', 1, 'center');
 }
+const SCENE = 560;
+function drawSunrise(t) {
+  const q = Math.min(1, t / 420), mix = (a, b) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * q)).join(',') + ')', c = Math.round(VW / 2);
+  const night = [[20, 16, 48], [32, 26, 70], [52, 40, 92], [70, 52, 104], [84, 60, 110]], dawn = [[84, 110, 180], [150, 140, 200], [240, 160, 160], [255, 190, 130], [255, 220, 150]];
+  for (let i = 0; i < 5; i++) R(0, i * 26, VW, 27, mix(night[i], dawn[i]));
+  ctx.globalAlpha = 1 - q; for (const [x, y] of stars) if (y < 110) R(x % VW, y, 1, 1, '#FFFFFF'); ctx.globalAlpha = 1;
+  const sy = 140 - Math.round(q * 46), r = 16; ctx.fillStyle = '#FFE8A0'; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); if (sy + y < 126) ctx.fillRect(c + 84 - w, sy + y, w * 2, 1); }
+  for (let x = 0; x < VW; x += 28) { const h = 14 + (x * 7) % 17; R(x, 126 - h, 26, h + 6, mix([26, 22, 56], [120, 90, 130])); R(x - 1, 124 - h, 28, 3, mix([200, 210, 235], [255, 244, 236])); R(x + 9, 132 - h, 4, 4, '#F8D878'); }
+  R(0, 130, VW, VH - 130, '#6A4A32'); R(0, 130, VW, 3, '#A07850'); R(0, 133, VW, 1, '#4A3020');   // the window sill
+  const step = Math.min(1, t / 150), eat = t > 170 && t < 400, dip = k => eat && ((t + k) >> 4) % 3 === 0 ? 1 : 0;
+  const bear = SPR.charlotte[step < 1 ? ((t >> 3) % 2 ? 'run1' : 'run2') : t > 430 ? 'blink' : 'idle'][0], gull = SPR.gandalf[step < 1 ? ((t >> 3) % 2 ? 'run2' : 'run1') : t > 430 ? 'blink' : 'idle'][1];
+  const loaf = t > 420 ? 5 : 0, put = (im, x, d) => ctx.drawImage(im, 0, 0, im.width, im.height - loaf, Math.round(x), 131 - im.height + loaf + d, im.width, im.height - loaf);
+  put(bear, c - 14 - bear.width - (1 - step) * 130, dip(0)); put(gull, c + 14 + (1 - step) * 130, dip(24));
+  const left = t < 170 ? 1 : Math.max(0, 1 - (t - 170) / 230); if (left > 0) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#FFE070'; ctx.beginPath(); ctx.arc(c, 124, 14 + Math.sin(t * 0.1) * 2, 0, 7); ctx.fill(); ctx.globalAlpha = 1; const w = Math.max(4, Math.round(14 * left)), h = Math.max(3, Math.round(10 * left)); ctx.drawImage(ITEM.golden, c - (w >> 1), 131 - h, w, h); }
+  // Olaf comes and curls up beside them
+  const oq = Math.max(0, Math.min(1, (t - 240) / 140)); if (oq > 0) { const ox = c - 62 - (1 - oq) * 60, oy = 116 + Math.round(Math.sin(t * 0.05) * (1 - oq) * 4); ctx.globalAlpha = 0.18 * oq; ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(ox + 8, oy + 8, 13, 0, 7); ctx.fill(); ctx.globalAlpha = 0.85 * oq; ctx.drawImage(SPR.olaf, Math.round(ox), oy); ctx.globalAlpha = 1; }
+  if (t > 400) for (let i = 0; i < 4; i++) { const p = (t + i * 28) % 112; ctx.globalAlpha = 1 - p / 112; text('♥', c - 30 + i * 18, 106 - p * 0.4, '#F06070', 1, 'left', false); } ctx.globalAlpha = 1;
+}
 function drawEnding() {
+  if (stateT < SCENE) { drawSunrise(stateT); if (stateT > SCENE - 30) { ctx.globalAlpha = (stateT - SCENE + 30) / 30; R(0, 0, VW, VH, '#141030'); ctx.globalAlpha = 1; } return; }
   nightBackdrop();
-  const t = stateT;
+  const t = stateT - SCENE;
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + frame * 0.01, r1 = 14, r2 = 24 + (i % 2) * 6; for (let k = r1; k < r2; k += 2) R(VW / 2 + Math.cos(a) * k, 76 + Math.sin(a) * k, 1, 1, i % 2 ? '#F5C842' : '#FFF4D6'); }
   ctx.drawImage(ITEM.golden, VW / 2 - 13, 68, 28, 20);
   if (PORTRAIT.charlotte) { ctx.drawImage(PORTRAIT.charlotte, VW / 2 - 100, 60); ctx.drawImage(PORTRAIT.gandalf, VW / 2 + 58, 55); }
@@ -1430,7 +1830,7 @@ function drawEnding() {
   ctx.globalAlpha = 1;
   ENDING_TEXT.forEach((l, i) => text(l, VW / 2, 14 + i * 14, i === 1 ? COL.gold : COL.text, i === 1 ? 1 : 1, 'center'));
   const fcount = save.feathers.filter(Boolean).length;
-  text('SCORE ' + score + '   FEATHERS ' + fcount + '/3', VW / 2, 134, '#C8C0F0', 1, 'center');
+  text('SCORE ' + score + '   FEATHERS ' + fcount + '/6', VW / 2, 134, '#C8C0F0', 1, 'center');
   if (t > 120 && (frame >> 4) % 2) text(isTouch ? 'TAP TO PLAY AGAIN' : 'PRESS ENTER', VW / 2, 166, '#5A5090', 1, 'center', false);
 }
 
@@ -1439,6 +1839,7 @@ function update() {
   readInput(); stateT++;
   switch (state) {
     case 'title': updateTitle(); break;
+    case 'rooms': updateRooms(); break;
     case 'how': frame++; if (stateT > 25 && (pressed.confirm || taps.length || pressed.jump)) { SFX.select(); if (howPage === 0) { howPage = 1; stateT = 0; } else { save.how = true; writeSave(); howNext(); } } break;
     case 'story': frame++; if (stateT > 20 && (pressed.confirm || taps.length || pressed.jump)) { score = 0; startLevel(0); } break;
     case 'intro': frame++; if (stateT > 100 || (stateT > 15 && (pressed.confirm || pressed.jump || taps.length))) setState('play'); break;
@@ -1454,7 +1855,7 @@ function update() {
     }
     case 'clear': frame++; if (stateT > 40 && (pressed.confirm || pressed.jump || taps.length)) startLevel(levelIdx + 1); break;
     case 'gameover': frame++; if (stateT > 40 && (pressed.confirm || pressed.jump || taps.length)) { score = levelStartScore; startLevel(levelIdx); } break;
-    case 'ending': frame++; if (stateT > 120 && (pressed.confirm || taps.length)) { setState('title'); menuSel = 0; } break;
+    case 'ending': frame++; if (stateT < SCENE) { if (stateT > 60 && (pressed.confirm || taps.length)) stateT = SCENE; break; } if (stateT > SCENE + 120 && (pressed.confirm || taps.length)) { setState('title'); menuSel = 0; } break;
   }
   taps = [];
 }
@@ -1466,20 +1867,21 @@ function pauseOpts() {
     ['HOW TO PLAY', () => showHow(() => setState('paused'))],
     ['QUIT TO TITLE', () => { setState('title'); menuSel = 0; }]];
 }
-function resetBoxes() { for (const e of ents) if (e.t === 'box') { e.x = e.x0; e.y = e.y0; e.vy = 0; } }
+function resetBoxes() { for (const e of ents) if (e.t === 'box' && !e.hung) { e.x = e.x0; e.y = e.y0; e.vy = 0; } }
 function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   switch (state) {
     case 'title': drawTitle(); break;
+    case 'rooms': drawRooms(); break;
     case 'how': drawHow(); break;
     case 'story': drawStory(); break;
-    case 'intro': drawWorld(); drawCard([['ROOM ' + (levelIdx + 1) + ' OF ' + LEVELS.length, '#C8C0F0', 54], [lvl.def.name, COL.gold, 70, 2]], isTouch ? 'TAP TO START' : 'PRESS ENTER'); break;
+    case 'intro': drawWorld(); drawCard([['CHAPTER ' + (lvl.def.ch + 1) + ': ' + CHAPTERS[lvl.def.ch], '#C8C0F0', 54], [lvl.def.name, COL.gold, 70, 2]], isTouch ? 'TAP TO START' : 'PRESS ENTER'); break;
     case 'play': drawWorld(); break;
     case 'paused': drawWorld(); R(0, 0, VW, VH, 'rgba(12,10,24,.75)'); text('PAUSED', VW / 2, 38, COL.gold, 2, 'center');
       pauseOpts().forEach((o, i) => text((i === pauseSel ? '> ' : '') + o[0], VW / 2, 62 + i * 16, i === pauseSel ? COL.text : '#A8A0C8', 1, 'center')); break;
     case 'clear': {
       drawWorld();
-      const lines = [[lvl.def.name + ' CLEAR!', COL.gold, 40, 2], ['TREATS  ' + lvl.treatsGot + ' / ' + lvl.treats, COL.text, 72],
+      const lines = [[lvl.def.boss ? 'CHAPTER ' + (lvl.def.ch + 1) + ' CLEAR!' : lvl.def.name + ' CLEAR!', COL.gold, 40, 2], [lvl.treats ? 'TREATS  ' + lvl.treatsGot + ' / ' + lvl.treats : 'A CRUMB OF THE GOLDEN TREAT!', COL.text, 72],
         [lvl.feather ? (lvl.featherGot ? 'HIDDEN FEATHER: FOUND!' : 'HIDDEN FEATHER: STILL HIDDEN') : '', lvl.featherGot ? '#7FD0D0' : '#A8A0C8', 88], ['SCORE  ' + score, COL.text, 104]];
       drawCard(lines, isTouch ? 'TAP TO CONTINUE' : 'PRESS ENTER'); break;
     }
@@ -1499,7 +1901,7 @@ function loop(now) {
 }
 
 /* ===================== URL options and test hooks ===================== */
-// ?level=1..4 jumps straight into a room, ?level=5 shows the ending. ?debug: N skips a room, hold H for hitboxes.
+// ?level=1..9 jumps straight into a room, ?level=10 shows the ending. ?debug: N skips a room, hold H for hitboxes.
 const startAt = parseInt(params.get('level'), 10);
 if (startAt >= 1 && startAt <= LEVELS.length) { score = 0; startLevel(startAt - 1); setState('play'); }
 else if (startAt === LEVELS.length + 1) { score = 4321; setState('ending'); }
